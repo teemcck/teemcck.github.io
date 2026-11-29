@@ -35,7 +35,7 @@
     <script defer src="js/settings.js"></script>
     <script defer src="js/hub.js"></script>
     <script defer src="js/preview.js"></script>
-    <script defer src="js/activity.js"></script>
+    <!-- <script defer src="js/activity.js"></script> (re-enable with the ~/activity window) -->
 </head>
 <body>
     <a class="skip-link" href="#content">skip to content</a>
@@ -140,17 +140,18 @@
                 </div>
             </div>
 
+            <!-- ~/activity (recent commits, filled in by js/activity.js) — hidden for now
             <section class="win" aria-labelledby="activity-title">
                 <div class="title" aria-hidden="true"><span>~/activity</span><span>git log</span></div>
                 <div class="body">
                     <h2 id="activity-title" class="visually-hidden">Recent commits</h2>
                     <div class="prompt" aria-hidden="true"><b>tristan@debian</b>:~$ git log --all --oneline -5</div>
-                    <!-- filled in by js/activity.js from GitHub's commit search -->
                     <ul class="commits" id="commits" aria-live="polite">
                         <li class="commits-msg">fetching&hellip;</li>
                     </ul>
                 </div>
             </section>
+            -->
         </main>
 
         <!-- ===================== 2:projects ===================== -->
@@ -350,6 +351,7 @@
                 </div>
             </section>
 
+            <!-- ~/currently-learning — hidden for now
             <section class="win" aria-labelledby="learning-title">
                 <div class="title" aria-hidden="true"><span>~/currently-learning</span><span>apt list</span></div>
                 <div class="body">
@@ -364,6 +366,7 @@
                     </ul>
                 </div>
             </section>
+            -->
         </main>
 
         </div>
