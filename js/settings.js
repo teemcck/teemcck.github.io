@@ -4,13 +4,13 @@
 
 (() => {
     const KEY = "crt-fx";
-    const THEMES = ["kanagawa", "solarized", "gruvbox", "catppuccin", "moss"];
+    const THEMES = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"];
     const root = document.documentElement;
 
-    // scanlines and glow start off; visitors can turn them on in the [fx] menu.
+    // scanlines and pixel font start on, glow starts off; visitors can change them in the [fx] menu.
     // switching themes leaves the effect toggles alone
     function themeDefaults() {
-        return { scanlines: false, glow: false };
+        return { scanlines: true, glow: false };
     }
 
     function load() {

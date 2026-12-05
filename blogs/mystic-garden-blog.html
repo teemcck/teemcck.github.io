@@ -22,9 +22,9 @@
         (function () {
             var p = {}; try { p = JSON.parse(localStorage.getItem("crt-fx") || "{}"); } catch (e) {}
             var d = document.documentElement.dataset;
-            var t = ["kanagawa", "solarized", "gruvbox", "catppuccin", "moss"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
+            var t = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
             d.theme = t;
-            d.scanlines = p.scanlines ? "on" : "off";
+            d.scanlines = p.scanlines === false ? "off" : "on";
             d.glow = p.glow ? "on" : "off";
             d.pixel = p.pixel === false ? "off" : "on";
         })();
@@ -59,10 +59,11 @@
                 <fieldset>
                     <legend>theme</legend>
                     <label><input type="radio" name="fx-theme" value="kanagawa"> kanagawa dragon</label>
-                    <label><input type="radio" name="fx-theme" value="solarized"> solarized light</label>
-                    <label><input type="radio" name="fx-theme" value="gruvbox"> gruvbox dark</label>
                     <label><input type="radio" name="fx-theme" value="catppuccin"> catppuccin mocha</label>
-                    <label><input type="radio" name="fx-theme" value="moss"> moss</label>
+                    <label><input type="radio" name="fx-theme" value="nord"> nord</label>
+                    <label><input type="radio" name="fx-theme" value="rosepine"> rosé pine</label>
+                    <label><input type="radio" name="fx-theme" value="oxblood"> oxblood</label>
+                    <label><input type="radio" name="fx-theme" value="solarized"> solarized light</label>
                 </fieldset>
                 <hr>
                 <p>display effects</p>
