@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post title · Devlog · Tristan McCaskill</title>
+<meta name="description" content="One-line summary of the post.">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<!--
+  Devlog post template. Copy this file to devlog/<post-slug>.html (or <slug>/index.html),
+  then replace every [bracketed] placeholder. Each <section> gets a divider line above it;
+  give each <h2> an id and list it in the Contents sidebar so the sidebar can highlight it.
+  Code: wrap in <pre><code>…</code></pre>. Optional colouring: tok-comment, tok-keyword, tok-fn.
+-->
+<div class="page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="site-nav glass" aria-label="Main">
+    <a class="site-nav__name" href="../">Tristan McCaskill</a>
+    <div class="site-nav__links">
+      <a href="../#about">About</a>
+      <a href="../#experience">Experience</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#jams">Game jams</a>
+      <a href="../devlog/" aria-current="page">Devlog</a>
+    </div>
+    <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap post-layout">
+  <article class="post">
+    <a class="post__back" href="./">← All devlogs</a>
+    <p class="post__kicker eyebrow">DEVLOG · [SYSTEMS or GAMES]</p>
+    <h1 class="page-title">[Post title]</h1>
+    <p class="post__byline">by Tristan McCaskill · posted <time datetime="2026-01-01">[Mon D, YYYY]</time></p>
+    <div class="pills"><span class="pill">[tag]</span><span class="pill">[tag]</span></div>
+
+    <div class="tldr">
+      <p class="tldr__label">tl;dr</p>
+      <p>[Two or three sentences: what you built and the headline result.]</p>
+    </div>
+
+    <section aria-labelledby="context">
+      <h2 id="context">Context</h2>
+      <p>[Where the idea came from and why.]</p>
+    </section>
+
+    <section aria-labelledby="how-it-works">
+      <h2 id="how-it-works">How it works</h2>
+      <h3>[Subsection]</h3>
+      <p>[Text with <code>inline_code()</code>.]</p>
+<pre><code><span class="tok-comment">// Example block</span>
+<span class="tok-keyword">while</span> ((symbol = <span class="tok-fn">fgetc</span>(input)) != EOF) {
+    ++frequencies[symbol];
+}</code></pre>
+      <p>[More text.]</p>
+    </section>
+
+    <section aria-labelledby="results">
+      <h2 id="results">Results</h2>
+      <p>[Numbers, charts, screenshots.]</p>
+    </section>
+
+    <section aria-labelledby="takeaways">
+      <h2 id="takeaways">Takeaways and next steps</h2>
+      <p>[What you learned and what's next.]</p>
+    </section>
+
+    <nav class="post-pager" aria-label="More posts">
+      <a href="[previous-post]"><span>Previous</span>[Previous post title]</a>
+      <a href="[next-post]"><span>Next</span>[Next post title]</a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="Contents">
+    <p class="toc__label">CONTENTS</p>
+    <ol>
+      <li><a href="#context">Context</a></li>
+      <li><a href="#how-it-works">How it works</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#takeaways">Takeaways and next steps</a></li>
+    </ol>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="site-footer__copy">© 2026 Tristan McCaskill. Built with love.</span>
+    <nav class="site-footer__links" aria-label="Elsewhere">
+      <a class="lnk" href="https://github.com/teemcck">GitHub ↗</a>
+      <a class="lnk" href="https://www.linkedin.com/in/tristan-mccaskill/">LinkedIn ↗</a>
+      <a class="lnk" href="../resume.pdf">Résumé ↗</a>
+    </nav>
+    <span class="site-footer__prompt" aria-hidden="true">tristan@debian:~$ <span>_</span></span>
+  </div>
+</footer>
+</div>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>
