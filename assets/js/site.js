@@ -37,3 +37,19 @@ document.querySelectorAll('[data-filter-group]').forEach((bar) => {
   }, { rootMargin: '-90px 0px -55% 0px' });
   targets.forEach((t) => io.observe(t));
 })();
+
+// Home page nav: underline the link for the section currently on screen.
+(() => {
+  const links = [...document.querySelectorAll('.site-nav__links a[href^="#"]')];
+  const sections = links.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean);
+  if (!sections.length) return;
+  let ticking = false;
+  const mark = () => {
+    ticking = false;
+    let current = null;
+    sections.forEach((s) => { if (s.getBoundingClientRect().top < innerHeight * 0.4) current = s; });
+    links.forEach((a) => a.classList.toggle('is-active', !!current && a.hash === '#' + current.id));
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(mark); } }, { passive: true });
+  mark();
+})();

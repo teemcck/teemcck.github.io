@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every C program is a test case | Devlog | Tristan McCaskill</title>
+<meta name="description" content="Feeding Valgrind Lackey traces into a cache simulator.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<div class="page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="site-nav glass" aria-label="Main">
+    <a class="site-nav__name" href="../">Tristan McCaskill</a>
+    <div class="site-nav__links">
+      <a href="../#about">About</a>
+      <a href="../#experience">Experience</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#jams">Game jams</a>
+      <a href="../devlog/" aria-current="page">Devlog</a>
+    </div>
+    <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap post-layout">
+  <article class="post">
+    <a class="post__back" href="./">← All devlogs</a>
+    <p class="post__kicker eyebrow">DEVLOG / SYSTEMS</p>
+    <h1 class="page-title">Every C program is a test case</h1>
+    <p class="post__byline">by Tristan McCaskill, posted <time datetime="">[DATE]</time></p>
+    <div class="pills"><span class="pill">C</span><span class="pill">Cachi</span><span class="pill">Valgrind</span></div>
+    <figure class="post__hero card glass"><img src="../images/cachi/trace-pipeline-diagram.svg" alt="Diagram: a C benchmark program is run under Valgrind Lackey to produce a trace file of L, S, and M records, which the trace reader feeds into the cache hierarchy to produce stats for each level" width="1236" height="180"></figure>
+
+    <div class="tldr">
+      <p class="tldr__label">tl;dr</p>
+      <p>Instead of writing memory traces by hand, my cache simulator reads the output of Valgrind's Lackey tool, so any C program I can compile becomes a test case.</p>
+    </div>
+
+    <section aria-labelledby="lackey">
+      <h2 id="lackey">Lackey traces</h2>
+      <p>I made Cachi's trace reader accept the output of Valgrind's Lackey tool with <code>--trace-mem=yes</code>. A record contains an operation, a hexadecimal address, and an access size. For example:</p>
+      <figure>
+      <pre tabindex="0" aria-label="Examples of Lackey memory trace records"><code>S 1ffeffffa8,8
+M 040373f6,1
+L 04035e58,8</code></pre>
+      </figure>
+      <p>The reader handles each operation like this:</p>
+      <ul>
+      <li><code>L</code> (load) is sent through as a read.</li>
+      <li><code>S</code> (store) is sent through as a write.</li>
+      <li><code>M</code> (modify) is sent through as a read followed by a write.</li>
+      <li><code>I</code> (instruction fetch) is ignored, since this project models data caches.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="operations">
+      <h2 id="operations">Handling each operation</h2>
+      <p>The parsed address, size, and operation are passed to the cache hierarchy through a callback:</p>
+      <figure>
+      <pre tabindex="0" aria-label="Interpreting trace operations"><code>if (operation == 'I') continue;
+if (operation == 'L' || operation == 'S') {
+    CacheOperation op = operation == 'L'
+        ? CACHE_READ : CACHE_WRITE;
+    callback(address, size, op, context);
+} else if (operation == 'M') {
+    callback(address, size, CACHE_READ, context);
+    callback(address, size, CACHE_WRITE, context);
+}</code></pre>
+      <figcaption><a href="https://github.com/teemcck/Cachi-Simulator/blob/main/src/trace.c#L37-L54">src/trace.c: operation handling</a></figcaption>
+      </figure>
+      <p>Passing the size through is what lets the hierarchy split an access that crosses a block boundary into one request per block, instead of counting it as a single access.</p>
+    </section>
+
+    <section aria-labelledby="block-splitting">
+      <h2 id="block-splitting">Splitting accesses across blocks</h2>
+      <p>A trace record's size matters because real accesses don't always line up with cache blocks. Each level splits an access by its own block size, so an 8-byte read that starts 4 bytes before a block boundary becomes two requests, one per block it touches:</p>
+      <figure>
+      <pre tabindex="0" aria-label="Passing a miss through the hierarchy"><code>// Visit every block this access touches, one request per block.
+uint64_t block = cache_block_address(cache, address);
+const uint64_t last_block = cache_block_address(cache, last_byte);
+while (1) {
+    const uint64_t request = block > address ? block : address;
+
+    CacheEviction eviction;
+    const CacheAccessResult result =
+        cache_access(cache, request, operation, &amp;eviction);
+
+    // A dirty victim is written back to the next level.
+    if (eviction.dirty) {
+        access_level(hierarchy, level + 1, eviction.address,
+                     block_size, CACHE_WRITE);
+    }
+    // A miss fetches the whole block from the next level.
+    if (result == CACHE_MISS) {
+        access_level(hierarchy, level + 1, block,
+                     block_size, CACHE_READ);
+    }
+
+    if (block == last_block) break;
+    block += block_size;
+}</code></pre>
+      <figcaption><a href="https://github.com/teemcck/Cachi-Simulator/blob/main/src/hierarchy.c#L46-L84">src/hierarchy.c: access propagation</a></figcaption>
+      </figure>
+      <p>Each <code>cache_access()</code> call returns a hit or a miss and reports whether it evicted a dirty line. A dirty victim is written to the next level as a full block, and a miss fetches the whole block from the next level, which can cascade further down.</p>
+      <figure>
+      <img src="../images/cachi/miss-path-diagram.svg" alt="Diagram: misses and dirty writebacks from an 8-way LRU L1 cache go to a 4-way FIFO L2 cache, and its misses and dirty writebacks are counted and stopped, since there is no main memory" width="1236" height="180" loading="lazy">
+      <figcaption>How an access moves through a two-level configuration. Only misses and dirty writebacks reach the next level, and nothing goes past the last one.</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="benchmarks">
+      <h2 id="benchmarks">Writing benchmarks</h2>
+      <p>I added small C programs to generate different access patterns, including sequential array access, Fibonacci recursion, and strided access. I ran them under Lackey and saved the traces so simulations are repeatable.</p>
+      <p>In the array benchmark, I marked the array <code>volatile</code> so the compiler wouldn't vectorize the loops. That keeps every read and write as its own 8-byte access, so the trace matches the code:</p>
+      <figure>
+      <pre tabindex="0" aria-label="Array benchmark access pattern"><code>#define N 10000
+
+volatile uint64_t data[N] = {0};
+
+for (int i = 0; i &lt; N; i++) {
+    data[i] = i;
+}
+
+for (int i = 0; i &lt; N; i++) {
+    data[i] += 1;
+}</code></pre>
+      <figcaption><a href="https://github.com/teemcck/Cachi-Simulator/blob/main/benchmarks/programs/array.c#L4-L16">benchmarks/programs/array.c</a></figcaption>
+      </figure>
+      <p>The simulator reports hits, misses, evictions, and dirty-line writebacks separately for each level. A run can be reproduced with <code>./cachi configs/example-multilevel.cfg benchmarks/traces/array-trace.txt</code>.</p>
+    </section>
+
+    <section aria-labelledby="benchmark-results">
+      <h2 id="benchmark-results">Comparing the benchmarks</h2>
+      <p>Running each benchmark's trace through the same two-level configuration shows how much the access pattern alone changes the results.</p>
+      <p class="todo">[TO FILL IN: a table of L1 and L2 hit rates (and evictions or writebacks if you like) for the array, Fibonacci, and strided traces, run with configs/example-multilevel.cfg]</p>
+      <p class="todo">[TO FILL IN: one or two sentences on what stands out, for example how the strided trace compares with the sequential array]</p>
+    </section>
+
+    <p class="post__more">Want the whole project? Read the full write-up: <a href="../blogs/cachi-blog.html">Cachi: Developing a Multi-level Processor Cache Simulator</a>, or browse the <a href="https://github.com/teemcck/Cachi-Simulator">source on GitHub</a>.</p>
+
+    <nav class="post-pager" aria-label="More posts">
+      <a href="mru-eviction.html"><span>Previous</span>When evicting the line you just used is the right call</a>
+      <a href="huffman-length-limiting.html"><span>Next</span>Implementing Length-Limiting for Huffman Codes</a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="Contents">
+    <p class="toc__label">CONTENTS</p>
+    <ol>
+      <li><a href="#lackey">Lackey traces</a></li>
+      <li><a href="#operations">Handling each operation</a></li>
+      <li><a href="#block-splitting">Splitting accesses across blocks</a></li>
+      <li><a href="#benchmarks">Writing benchmarks</a></li>
+      <li><a href="#benchmark-results">Comparing the benchmarks</a></li>
+    </ol>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="site-footer__copy">© 2026 Tristan McCaskill. Built with love.</span>
+    <nav class="site-footer__links" aria-label="Elsewhere">
+      <a class="lnk" href="https://github.com/teemcck">GitHub ↗</a>
+      <a class="lnk" href="https://www.linkedin.com/in/tristan-mccaskill/">LinkedIn ↗</a>
+      <a class="lnk" href="../resume.pdf">Résumé ↗</a>
+    </nav>
+    <span class="site-footer__prompt" aria-hidden="true">tristan@debian:~$ <span>_</span></span>
+  </div>
+</footer>
+</div>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

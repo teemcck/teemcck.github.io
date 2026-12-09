@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternatives to Poisson Disk enemy distributing | Devlog | Tristan McCaskill</title>
+<meta name="description" content="Why a Fisher–Yates shuffle replaced Poisson disk sampling.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<div class="page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="site-nav glass" aria-label="Main">
+    <a class="site-nav__name" href="../">Tristan McCaskill</a>
+    <div class="site-nav__links">
+      <a href="../#about">About</a>
+      <a href="../#experience">Experience</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#jams">Game jams</a>
+      <a href="../devlog/" aria-current="page">Devlog</a>
+    </div>
+    <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap post-layout">
+  <article class="post">
+    <a class="post__back" href="./">← All devlogs</a>
+    <p class="post__kicker eyebrow">DEVLOG / GAMES</p>
+    <h1 class="page-title">Alternatives to Poisson Disk enemy distributing</h1>
+    <p class="post__byline">by Tristan McCaskill, posted <time datetime="">[DATE]</time></p>
+    <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">File Not Found</span><span class="pill">Algorithms</span></div>
+    <figure class="post__hero card glass"><img src="../images/file-not-found/poisson-vs-random.png" alt="Two panels of dots: uniform random points clump together, while Poisson disk points are evenly spread" width="964" height="540"></figure>
+
+    <div class="tldr">
+      <p class="tldr__label">tl;dr</p>
+      <p>My first enemy spawner used Poisson disk sampling to keep enemies spread out. Since level designers already paint where enemies can appear, a Fisher–Yates shuffle of the painted cells did the same job more simply, and in play the layouts were indistinguishable.</p>
+    </div>
+
+    <section aria-labelledby="painted-cells">
+      <h2 id="painted-cells">Where enemies can spawn</h2>
+      <p>Enemy placement in File Not Found uses a separate tilemap layer painted by level designers. The spawner filters out cells near the entry teleporter, picks from the remaining cells, and raycasts beneath candidates to reject cells over gaps.</p>
+    </section>
+
+    <section aria-labelledby="poisson-disk">
+      <h2 id="poisson-disk">Trying Poisson disk sampling</h2>
+      <p>My first attempt at picking cells was Poisson disk sampling, which spreads points out so no two land closer than a minimum distance. It was on the right track, but it was more complex than this problem needed: I had to tune a radius per chunk size, keep a grid and an active list of candidates, and still throw out any point that fell off the painted layer.</p>
+      <p>Since designers were already choosing where enemies could appear by painting that layer, I didn't need the spacing guarantee on top of it.</p>
+    </section>
+
+    <section aria-labelledby="shuffle">
+      <h2 id="shuffle">A Fisher–Yates shuffle instead</h2>
+      <p>Shuffling the painted cells once and taking them in order gives every cell the same chance of being picked, never repeats a cell, and runs in a single pass over the list. It also made difficulty easy to express, since a harder floor just takes a larger fraction of the shuffled cells:</p>
+      <figure>
+      <pre tabindex="0" aria-label="Choosing enemy spawn cells"><code>int targetCount = Mathf.Clamp(
+    Mathf.RoundToInt(availableTiles.Count * fillFraction),
+    1,
+    availableTiles.Count);
+
+Shuffle(availableTiles);
+for (int i = 0; i &lt; availableTiles.Count &amp;&amp; placed &lt; targetCount; i++)
+{
+    Vector3 spawnPos = enemySpawnTilemap.GetCellCenterWorld(availableTiles[i]);
+    if (!IsSpawnPositionOverGround(spawnPos))
+        continue;
+
+    GameObject prefab = GetRandomEnemyType(enemyPool);
+    Instantiate(prefab, spawnPos, Quaternion.identity, parentTransform);
+    placed++;
+}</code></pre>
+      <figcaption><a href="https://github.com/teemcck/StudioW26RnD/blob/main/Assets/Scripts/World/SpawnEnemies.cs">SpawnEnemies.cs: spawn-cell selection</a></figcaption>
+      </figure>
+      <p>If too few candidates pass the ground check, a fallback pass uses the remaining painted cells to meet the target count.</p>
+    </section>
+
+    <section aria-labelledby="results">
+      <h2 id="results">Results</h2>
+      <p>In play, the resulting enemy layouts were indistinguishable from the Poisson version, since the painted layer already kept enemies spread out. The simpler version was easier to read, had nothing to tune per chunk, and made difficulty a single number.</p>
+    </section>
+
+    <p class="post__more">Want the whole project? Read the full write-up: <a href="../blogs/file-not-found-blog.html">File Not Found: an Isometric 2D Roguelike</a>, or browse the <a href="https://github.com/teemcck/StudioW26RnD">source on GitHub</a>.</p>
+
+    <nav class="post-pager" aria-label="More posts">
+      <a href="hades-style-floors.html"><span>Previous</span>Hades-style floors from hand-built chunks</a>
+      <a href="upgrades-as-data.html"><span>Next</span>Representing upgrades as pure data</a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="Contents">
+    <p class="toc__label">CONTENTS</p>
+    <ol>
+      <li><a href="#painted-cells">Where enemies can spawn</a></li>
+      <li><a href="#poisson-disk">Trying Poisson disk sampling</a></li>
+      <li><a href="#shuffle">A Fisher–Yates shuffle instead</a></li>
+      <li><a href="#results">Results</a></li>
+    </ol>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="site-footer__copy">© 2026 Tristan McCaskill. Built with love.</span>
+    <nav class="site-footer__links" aria-label="Elsewhere">
+      <a class="lnk" href="https://github.com/teemcck">GitHub ↗</a>
+      <a class="lnk" href="https://www.linkedin.com/in/tristan-mccaskill/">LinkedIn ↗</a>
+      <a class="lnk" href="../resume.pdf">Résumé ↗</a>
+    </nav>
+    <span class="site-footer__prompt" aria-hidden="true">tristan@debian:~$ <span>_</span></span>
+  </div>
+</footer>
+</div>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

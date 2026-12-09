@@ -117,6 +117,17 @@ main.wrap { position: relative; z-index: 1; }
 .site-nav__links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
 .site-nav__links a { color: var(--muted); text-decoration: none; font-size: 15px; }
 .site-nav__links a:hover { color: var(--text); }
+/* current section underline (set by site.js on the home page) */
+.site-nav__links a[href^="#"] { position: relative; transition: color 0.2s; }
+.site-nav__links a[href^="#"]::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; border-radius: 2px;
+  background: var(--gold); transform: scaleX(0); transition: transform 0.25s ease-out;
+}
+.site-nav__links a.is-active { color: var(--text); }
+.site-nav__links a.is-active::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) {
+  .site-nav__links a[href^="#"], .site-nav__links a[href^="#"]::after { transition: none; }
+}
 .site-nav__links a[aria-current="page"] {
   color: var(--text); padding-bottom: 3px; border-bottom: 2px solid var(--gold);
 }
@@ -318,6 +329,10 @@ main.wrap { position: relative; z-index: 1; }
 .jam__art img { width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--radius) - 1px); }
 .jam__name { font-weight: 600; }
 .jam__place { font-size: 13px; color: var(--muted); }
+.jam__name a { color: inherit; text-decoration: none; }
+.jam__art a { display: block; height: 100%; }
+.jam__name a:hover { color: var(--gold); }
+.jam__text { margin-top: 6px; font-size: 14px; color: var(--text-3); }
 
 /* toolkit */
 .toolkit {
@@ -384,6 +399,13 @@ main.wrap { position: relative; z-index: 1; }
 .post section ul, .post section ol { margin: 0 0 18px; padding-left: 22px; color: var(--text-2); }
 .post section img, .post section figure { margin: 0 0 18px; border-radius: var(--radius); }
 .post section figcaption { margin-top: 8px; font-size: 13px; color: var(--dim); }
+.post section img, .post section video { height: auto; }
+.post section video { display: block; max-width: 100%; border-radius: var(--radius); }
+.post section figure pre { margin-bottom: 0; }
+.post__hero { margin: 28px 0 0; overflow: hidden; }
+.post__hero img { width: 100%; height: auto; border-radius: calc(var(--radius) - 1px); }
+.post__more { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 16px; color: var(--text-3); }
+.todo { padding: 10px 14px; border: 1px dashed var(--gold); border-radius: 10px; color: var(--gold) !important; font-size: 15px; }
 
 .post code {
   font-family: var(--font-mono); font-size: 0.88em;

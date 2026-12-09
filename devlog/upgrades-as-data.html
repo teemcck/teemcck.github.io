@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Representing upgrades as pure data | Devlog | Tristan McCaskill</title>
+<meta name="description" content="Upgrade cards as two ScriptableObjects and reversible effects.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<div class="page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="site-nav glass" aria-label="Main">
+    <a class="site-nav__name" href="../">Tristan McCaskill</a>
+    <div class="site-nav__links">
+      <a href="../#about">About</a>
+      <a href="../#experience">Experience</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#jams">Game jams</a>
+      <a href="../devlog/" aria-current="page">Devlog</a>
+    </div>
+    <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap post-layout">
+  <article class="post">
+    <a class="post__back" href="./">← All devlogs</a>
+    <p class="post__kicker eyebrow">DEVLOG / GAMES</p>
+    <h1 class="page-title">Representing upgrades as pure data</h1>
+    <p class="post__byline">by Tristan McCaskill, posted <time datetime="">[DATE]</time></p>
+    <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">File Not Found</span><span class="pill">Architecture</span></div>
+    <figure class="post__hero card glass"><img src="../images/file-not-found/upgrade-representation-diagram.svg" alt="Diagram: UpgradeDisplaySO, holding the name, description, art, and rarity, is linked by the same upgradeID to UpgradeEffectsSO, holding the stack limit and effects list, which can mix effect subclasses" width="916" height="820"></figure>
+
+    <div class="tldr">
+      <p class="tldr__label">tl;dr</p>
+      <p>Each upgrade card in File Not Found is two ScriptableObject assets joined by an ID: one for what the card shows, one for what it does. Effects are small reversible classes, so adding a card means making assets, not writing a new special case.</p>
+    </div>
+
+    <section aria-labelledby="two-assets">
+      <h2 id="two-assets">Two assets per card</h2>
+      <p>I did not want every card to become a special case in the menu or upgrade manager. Each upgrade is represented by two <code>ScriptableObject</code> assets with the same <code>upgradeID</code>. An <code>UpgradeDisplaySO</code> holds the card-facing data: name, description, image, rarity, and category. An <code>UpgradeEffectsSO</code> holds the gameplay side: the shared ID, stack limit, and a list of effect objects.</p>
+      <p>The display asset is plain data. Nothing in it affects gameplay, so an artist or designer can change a card's name, art, or rarity without touching code. The effects asset's methods only loop over its effect list, so it never needs to know what any one effect does.</p>
+      <p>Adding a card takes one display asset and one effects asset with the same ID, both registered with the manager. An effects asset with no matching display is never offered, and a duplicated ID is reported instead of silently treating two cards as one.</p>
+    </section>
+
+    <section aria-labelledby="effects">
+      <h2 id="effects">Effects as interchangeable classes</h2>
+      <p>The effects list is serialized with <code>[SerializeReference]</code> and stores instances of classes derived from <code>UpgradeEffect</code>. Each effect implements the same small contract: <code>Apply</code> changes the run, <code>Remove</code> reverses that change, and <code>GetDescription</code> provides readable text. An effect can also opt into per-frame updates with <code>NeedsTick</code> and <code>Tick</code>.</p>
+      <figure>
+      <pre tabindex="0" aria-label="Reusable upgrade effect contract"><code>[System.Serializable]
+public abstract class UpgradeEffect
+{
+    public abstract void Apply(UpgradeContext ctx);
+    public abstract void Remove(UpgradeContext ctx);
+
+    public virtual bool NeedsTick =&gt; false;
+    public virtual void Tick(UpgradeContext ctx, float deltaTime) { }
+
+    public abstract string GetDescription();
+}</code></pre>
+      <figcaption><a href="https://github.com/teemcck/StudioW26RnD/blob/main/Assets/Scripts/Upgrades/Definitions/UpgradeEffect.cs">UpgradeEffect.cs: effect contract</a></figcaption>
+      </figure>
+      <p>A reusable example is <code>StatChangeEffect</code>: each instance names a player stat and stores additive multiplier and flat adjustments. The class implements the operation once, and each asset supplies its own values. Its <code>Remove</code> applies the inverse adjustments, which makes the same effect safe to clear when a run ends.</p>
+    </section>
+
+    <section aria-labelledby="offering-choices">
+      <h2 id="offering-choices">Offering choices</h2>
+      <p>When a reward screen opens, the manager builds a pool of cards the player is still allowed to take, skipping any card with no matching effects asset or one that has reached its stack limit. It then samples choices by rarity and removes each pick from the temporary pool, so one screen cannot show duplicates.</p>
+      <figure>
+      <img src="../images/file-not-found/upgrade-runtime-diagram.svg" alt="Diagram: the manager registers both assets by ID, offers cards to the upgrade UI, receives the picked card, and applies its effects through an UpgradeContext" width="1716" height="537" loading="lazy">
+      <figcaption>The same two assets at runtime: the manager registers them by ID, offers cards to the upgrade UI, and applies the picked card's effects through an <code>UpgradeContext</code>.</figcaption>
+      </figure>
+      <p>Because of this split, the card UI and the upgrade manager don't depend on each other.</p>
+    </section>
+
+    <p class="post__more">Want the whole project? Read the full write-up: <a href="../blogs/file-not-found-blog.html">File Not Found: an Isometric 2D Roguelike</a>, or browse the <a href="https://github.com/teemcck/StudioW26RnD">source on GitHub</a>.</p>
+
+    <nav class="post-pager" aria-label="More posts">
+      <a href="poisson-disk-alternatives.html"><span>Previous</span>Alternatives to Poisson Disk enemy distributing</a>
+      <a href="programmer-to-code-reviewer.html"><span>Next</span>Transitioning from a programmer to a code reviewer (and why they're still the same)</a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="Contents">
+    <p class="toc__label">CONTENTS</p>
+    <ol>
+      <li><a href="#two-assets">Two assets per card</a></li>
+      <li><a href="#effects">Effects as interchangeable classes</a></li>
+      <li><a href="#offering-choices">Offering choices</a></li>
+    </ol>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="site-footer__copy">© 2026 Tristan McCaskill. Built with love.</span>
+    <nav class="site-footer__links" aria-label="Elsewhere">
+      <a class="lnk" href="https://github.com/teemcck">GitHub ↗</a>
+      <a class="lnk" href="https://www.linkedin.com/in/tristan-mccaskill/">LinkedIn ↗</a>
+      <a class="lnk" href="../resume.pdf">Résumé ↗</a>
+    </nav>
+    <span class="site-footer__prompt" aria-hidden="true">tristan@debian:~$ <span>_</span></span>
+  </div>
+</footer>
+</div>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

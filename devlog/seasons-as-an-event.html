@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One isWinter flag, every tree in the scene | Devlog | Tristan McCaskill</title>
+<meta name="description" content="Refactoring Mystic Garden&#x27;s seasons into an event.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<div class="page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="site-nav glass" aria-label="Main">
+    <a class="site-nav__name" href="../">Tristan McCaskill</a>
+    <div class="site-nav__links">
+      <a href="../#about">About</a>
+      <a href="../#experience">Experience</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#jams">Game jams</a>
+      <a href="../devlog/" aria-current="page">Devlog</a>
+    </div>
+    <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap post-layout">
+  <article class="post">
+    <a class="post__back" href="./">← All devlogs</a>
+    <p class="post__kicker eyebrow">DEVLOG / GAMES</p>
+    <h1 class="page-title">One isWinter flag, every tree in the scene</h1>
+    <p class="post__byline">by Tristan McCaskill, posted <time datetime="">[DATE]</time></p>
+    <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Mystic Garden</span><span class="pill">Refactoring</span></div>
+    <figure class="post__hero card glass"><img src="../images/mystic-garden/season-event-diagram.svg" alt="Diagram: SeasonVisualManager raises OnSeasonChanged, which SeasonalSpriteChanger, Plant, RainEvent, and HarpyRescueController each subscribe to" width="1236" height="436"></figure>
+
+    <div class="tldr">
+      <p class="tldr__label">tl;dr</p>
+      <p>Mystic Garden's seasons started as one isWinter flag and a scene-wide search for every object that cared. I refactored it into a Season enum and an OnSeasonChanged event that seasonal objects subscribe to.</p>
+    </div>
+
+    <section aria-labelledby="the-old-way">
+      <h2 id="the-old-way">The old way</h2>
+      <p>The original season code stored a single <code>isWinter</code> flag. On every change it searched the scene for each <code>SeasonalSpriteChanger</code> and called it directly. A seasonal sprite changer is a small component placed on objects like trees: it holds a summer sprite and a winter sprite, and swaps the object's sprite to match the season.</p>
+      <p>That tied the manager to every kind of seasonal object, and a flag couldn't grow past two seasons.</p>
+    </section>
+
+    <section aria-labelledby="one-event">
+      <h2 id="one-event">One event, many listeners</h2>
+      <p>I refactored <code>SeasonVisualManager</code> to use a <code>Season</code> enum with room for all four seasons, and to publish an <code>OnSeasonChanged</code> event. Seasonal objects now subscribe when they start and unsubscribe when disabled, so the manager no longer needs to know which kinds of objects care about the season.</p>
+    </section>
+
+    <section aria-labelledby="subscribing">
+      <h2 id="subscribing">Subscribing to the season</h2>
+      <p>Each seasonal object subscribes to the event when it starts and unsubscribes when it is disabled, so a destroyed tree never receives a season change:</p>
+      <p class="todo">[TO FILL IN: a short C# snippet showing OnSeasonChanged being declared in SeasonVisualManager and a subscriber's OnEnable/OnDisable (subscribe and unsubscribe)]</p>
+    </section>
+
+    <section aria-labelledby="the-subscribers">
+      <h2 id="the-subscribers">Who listens</h2>
+      <p>Four systems subscribe to <code>OnSeasonChanged</code> today, and none of them are referenced by the manager.</p>
+      <ul>
+      <li><strong><code>SeasonalSpriteChanger</code>:</strong> swaps an object's sprite, like a tree's, between its summer and winter versions.</li>
+      <li><strong><code>Plant</code>:</strong> [TO FILL IN: what a plant does when the season changes, e.g. cold exposure lowering harvest chance]</li>
+      <li><strong><code>RainEvent</code>:</strong> [TO FILL IN: how rain reacts to the season]</li>
+      <li><strong><code>HarpyRescueController</code>:</strong> [TO FILL IN: what the harpy rescue does on a season change]</li>
+      </ul>
+      <p>Adding a fifth seasonal system only means subscribing to the event. Nothing in <code>SeasonVisualManager</code> has to change.</p>
+    </section>
+
+    <section aria-labelledby="mid-season">
+      <h2 id="mid-season">Objects created mid-season</h2>
+      <p>The handler also runs once with the current season right after subscribing. An object created in the middle of winter shows its winter sprite immediately instead of waiting for the next season change.</p>
+    </section>
+
+    <p class="post__more">Want the whole project? Read the full write-up: <a href="../blogs/mystic-garden-blog.html">Mystic Garden: Factorio meets Stardew Valley</a>.</p>
+
+    <nav class="post-pager" aria-label="More posts">
+      <a href="end-of-game-sequence.html"><span>Previous</span>Implementing an End of Game Sequence</a>
+      <a href="hades-style-floors.html"><span>Next</span>Hades-style floors from hand-built chunks</a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="Contents">
+    <p class="toc__label">CONTENTS</p>
+    <ol>
+      <li><a href="#the-old-way">The old way</a></li>
+      <li><a href="#one-event">One event, many listeners</a></li>
+      <li><a href="#subscribing">Subscribing to the season</a></li>
+      <li><a href="#the-subscribers">Who listens</a></li>
+      <li><a href="#mid-season">Objects created mid-season</a></li>
+    </ol>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="site-footer__copy">© 2026 Tristan McCaskill. Built with love.</span>
+    <nav class="site-footer__links" aria-label="Elsewhere">
+      <a class="lnk" href="https://github.com/teemcck">GitHub ↗</a>
+      <a class="lnk" href="https://www.linkedin.com/in/tristan-mccaskill/">LinkedIn ↗</a>
+      <a class="lnk" href="../resume.pdf">Résumé ↗</a>
+    </nav>
+    <span class="site-footer__prompt" aria-hidden="true">tristan@debian:~$ <span>_</span></span>
+  </div>
+</footer>
+</div>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

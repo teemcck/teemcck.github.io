@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dijkstra's algorithm… for plant networks? | Devlog | Tristan McCaskill</title>
+<meta name="description" content="Routing items through Flowvine networks by transfer time.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<div class="page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="site-nav glass" aria-label="Main">
+    <a class="site-nav__name" href="../">Tristan McCaskill</a>
+    <div class="site-nav__links">
+      <a href="../#about">About</a>
+      <a href="../#experience">Experience</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#jams">Game jams</a>
+      <a href="../devlog/" aria-current="page">Devlog</a>
+    </div>
+    <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap post-layout">
+  <article class="post">
+    <a class="post__back" href="./">← All devlogs</a>
+    <p class="post__kicker eyebrow">DEVLOG / GAMES</p>
+    <h1 class="page-title">Dijkstra's algorithm… for plant networks?</h1>
+    <p class="post__byline">by Tristan McCaskill, posted <time datetime="">[DATE]</time></p>
+    <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Mystic Garden</span><span class="pill">Algorithms</span></div>
+    <figure class="post__hero card glass"><img src="../images/mystic-garden/flowvine-network.jpg" alt="A Flowvine network carrying harvested items into storage" width="1920" height="1080"></figure>
+
+    <div class="tldr">
+      <p class="tldr__label">tl;dr</p>
+      <p>In Mystic Garden, Flowvines are vines that carry harvested items to storage, like conveyors in a factory game. Each connected network is found with a breadth-first search, and every item takes the fastest route to an output, found with Dijkstra's algorithm using each vine's transfer time as the edge weight.</p>
+    </div>
+
+    <section aria-labelledby="the-pipe-plant">
+      <h2 id="the-pipe-plant">The pipe plant</h2>
+      <p>My first task on Mystic Garden was a "pipe plant": a vine the player grows tile by tile that picks up items and carries them to storage containers. I divided this logic into three systems, later renamed <code>FlowvineManager</code>, <code>FlowvineSystem</code>, and <code>FlowvineSegment</code> to fit the game's theme.</p>
+      <ul>
+      <li><strong>Manager:</strong> a single shared registry of every segment by tile position and every system that currently exists.</li>
+      <li><strong>Segment:</strong> one tile of flowvine. It knows its four connections, its neighbors, and which system it belongs to.</li>
+      <li><strong>System:</strong> one connected network of segments. It knows its inputs and outputs, finds routes between them, and moves items along those routes.</li>
+      </ul>
+      <p>Each segment has four connection flags that say whether that side is connected to another vine, pulling items in, pushing items out, or not connected at all. Segments also have a mode that marks them as an input, an output, or a plain transfer piece.</p>
+    </section>
+
+    <section aria-labelledby="finding-a-network">
+      <h2 id="finding-a-network">Finding a network with breadth-first search</h2>
+      <p>A system is built from any one segment with a breadth-first search, which collects everything that segment is connected to and records the inputs and outputs it finds:</p>
+      <figure>
+      <pre tabindex="0" aria-label="Building a Flowvine system with breadth-first search"><code>public FlowvineSystem(FlowvineSegment root)
+{
+    List&lt;FlowvineSegment&gt; queue = new() { root };
+    AddSegment(root);
+
+    while (queue.Count &gt; 0)
+    {
+        FlowvineSegment current = queue[0];
+        queue.RemoveAt(0);
+
+        foreach (FlowvineSegment neighbor in current.neighborsList)
+        {
+            if (neighbor == null || !neighbor.ActiveInNetwork)
+                continue;
+            // ...skip neighbors on a side that isn't connected
+
+            if (!neighbor.BFSExplored)
+            {
+                queue.Add(neighbor);
+                AddSegment(neighbor);
+            }
+        }
+        TrackEndpoint(current); // Records inputs and outputs.
+    }
+    FlowvineManager.Instance.systems.Add(this);
+}</code></pre>
+      <figcaption>FlowvineManager.cs: FlowvineSystem constructor (condensed)</figcaption>
+      </figure>
+      <p>Placing, removing, or reconfiguring a segment flags it and its neighbors for an update, and on its next frame the segment throws away its old system and builds a new one from itself. This keeps the expensive work local: cutting a vine only rebuilds the network it touched instead of every vine on the map.</p>
+    </section>
+
+    <section aria-labelledby="routing">
+      <h2 id="routing">Routing items by transfer time</h2>
+      <p>Once networks could branch, an item needed to know which output to go to. Each segment moves an item after a delay that comes from the plant's own action delay (which is based on the plant's upgrade level), so different routes take different amounts of time.</p>
+      <p>I had just learned Dijkstra's algorithm in EECS 281, and it fit the problem well. The nodes are vine segments, the edge weights are each segment's transfer time, and the distance is how long an item takes to arrive. The search finds the fastest route from the input to each output and picks the fastest of those:</p>
+      <figure>
+      <pre tabindex="0" aria-label="Finding the fastest route through a Flowvine system"><code>while (unsettled.Count &gt; 0)
+{
+    FlowvineSegment current = ClosestUnsettledSegment(unsettled, traversalTimes);
+    unsettled.Remove(current);
+
+    if (current == outputFlowvine)
+    {
+        // ...record the total transfer time
+        path = ReconstructPath(inputFlowvine, outputFlowvine, previousSegments);
+        return path != null;
+    }
+
+    foreach (FlowvineSegment neighbor in current.neighborsList)
+    {
+        // ...skip missing or unconnected neighbors
+        float newTime = traversalTimes[current] + current.GetTransferRate();
+
+        // Only update if this is a faster route
+        if (!traversalTimes.ContainsKey(neighbor) || newTime &lt; traversalTimes[neighbor])
+        {
+            traversalTimes[neighbor] = newTime;
+            previousSegments[neighbor] = current;
+            if (!unsettled.Contains(neighbor))
+                unsettled.Add(neighbor);
+        }
+    }
+}</code></pre>
+      <figcaption>FlowvineManager.cs: FlowvineSystem shortest transfer path (condensed)</figcaption>
+      </figure>
+      <p>Networks are small, so a simple linear scan for the closest unsettled segment was fast enough and easier to read than a priority queue.</p>
+    </section>
+
+    <section aria-labelledby="never-losing-an-item">
+      <h2 id="never-losing-an-item">Never losing an item</h2>
+      <p>Items in transit were the main source of bugs. If the player cut a vine while an item was moving, the item could disappear. The transfer now runs as a coroutine that checks every frame whether its system is still enabled. If not, it drops the item back where it started. If the destination inventory is full or missing, the item drops at the output instead.</p>
+      <figure>
+      <pre tabindex="0" aria-label="Returning items when a system is broken mid-transfer"><code>while (elapsed &lt; transferTime)
+{
+    if (!systemEnabled)
+    {
+        ItemEntityManager.Spawn(item, respawnPos); // System broke mid-transfer
+        yield break;
+    }
+    elapsed += Time.deltaTime;
+    yield return null;
+}
+
+if (targetInventory == null || !targetInventory.InsertItem(item /* ... */).inserted)
+    ItemEntityManager.Spawn(item, outputPos);</code></pre>
+      <figcaption>FlowvineManager.cs: FlowvineSystem transfer coroutine (condensed)</figcaption>
+      </figure>
+      <p>With branching networks, it isn't obvious where an item will end up, so I reused the same route search to build an overlay. Hovering over a matured segment highlights every route that passes through it, so the player can see which output each input will feed before any items move.</p>
+      <figure>
+      <video controls muted loop playsinline preload="metadata" width="1280" height="720" poster="../images/mystic-garden/flowvine-hover-poster.jpg" aria-label="Hovering over a Flowvine segment">
+      <source src="../videos/mystic-garden-flowvine-hover.mp4" type="video/mp4">
+      </video>
+      <figcaption>Hovering a segment shows its tooltip, including its current mode (Transfer), harvest chance, and edit controls.</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="takeaways">
+      <h2 id="takeaways">Takeaways</h2>
+      <p>The Flowvine shipped with the game, and it changed how I approach new problems. Routing felt hard until I recognized it as a shortest-path problem I had already studied; after that, the algorithm was the easy part and the real work was fitting it into the game's existing systems.</p>
+    </section>
+
+    <p class="post__more">Want the whole project? Read the full write-up: <a href="../blogs/mystic-garden-blog.html">Mystic Garden: Factorio meets Stardew Valley</a>.</p>
+
+    <nav class="post-pager" aria-label="More posts">
+      <span></span>
+      <a href="walking-on-water.html"><span>Next</span>Walking on water without breaking collision</a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="Contents">
+    <p class="toc__label">CONTENTS</p>
+    <ol>
+      <li><a href="#the-pipe-plant">The pipe plant</a></li>
+      <li><a href="#finding-a-network">Finding a network with breadth-first search</a></li>
+      <li><a href="#routing">Routing items by transfer time</a></li>
+      <li><a href="#never-losing-an-item">Never losing an item</a></li>
+      <li><a href="#takeaways">Takeaways</a></li>
+    </ol>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="site-footer__copy">© 2026 Tristan McCaskill. Built with love.</span>
+    <nav class="site-footer__links" aria-label="Elsewhere">
+      <a class="lnk" href="https://github.com/teemcck">GitHub ↗</a>
+      <a class="lnk" href="https://www.linkedin.com/in/tristan-mccaskill/">LinkedIn ↗</a>
+      <a class="lnk" href="../resume.pdf">Résumé ↗</a>
+    </nav>
+    <span class="site-footer__prompt" aria-hidden="true">tristan@debian:~$ <span>_</span></span>
+  </div>
+</footer>
+</div>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

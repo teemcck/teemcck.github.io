@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transitioning from a programmer to a code reviewer (and why they're still the same) | Devlog | Tristan McCaskill</title>
+<meta name="description" content="A first semester as programming director.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<div class="page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="site-nav glass" aria-label="Main">
+    <a class="site-nav__name" href="../">Tristan McCaskill</a>
+    <div class="site-nav__links">
+      <a href="../#about">About</a>
+      <a href="../#experience">Experience</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#jams">Game jams</a>
+      <a href="../devlog/" aria-current="page">Devlog</a>
+    </div>
+    <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap post-layout">
+  <article class="post">
+    <a class="post__back" href="./">← All devlogs</a>
+    <p class="post__kicker eyebrow">DEVLOG / GAMES</p>
+    <h1 class="page-title">Transitioning from a programmer to a code reviewer (and why they're still the same)</h1>
+    <p class="post__byline">by Tristan McCaskill, posted <time datetime="">[DATE]</time></p>
+    <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">File Not Found</span><span class="pill">Leadership</span></div>
+    <figure class="post__hero card glass"><img src="../images/file-not-found/wiki-home.png" alt="The File Not Found wiki home page on the studio GitLab, with the list of wiki pages in the sidebar" width="1523" height="780"></figure>
+
+    <div class="tldr">
+      <p class="tldr__label">tl;dr</p>
+      <p>When File Not Found moved into full production, my job shifted from writing systems to reviewing the team's work: 34 merge requests, a 35-page wiki, and refactors that gave everyone a clear place to put their code. That last part turned out to be programming too.</p>
+    </div>
+
+    <section aria-labelledby="a-new-role">
+      <h2 id="a-new-role">A new role</h2>
+      <p>Out of five WolverineSoft R&amp;D prototypes, ours was chosen to move into full production. In Fall 2026 the project moved into the studio's GitLab, and I took on the role of programming director. With a larger programming team, my work shifted from mostly writing systems myself to reviewing changes, keeping <code>main</code> stable, and restructuring code so new programmers could add features without editing the same few files.</p>
+    </section>
+
+    <section aria-labelledby="reviewing">
+      <h2 id="reviewing">Reviewing and merging</h2>
+      <p>I handled the team's merge requests, merging 34 between September and November. When a branch had fallen behind <code>main</code>, I resolved the conflicts so the contributor was not blocked. The merged work covered:</p>
+      <ul>
+      <li><strong>Core systems:</strong> a weapon framework, a save system, a basic inventory, data-driven world setup, and enemy defeat progression.</li>
+      <li><strong>Enemies and bosses:</strong> enemy pathfinding, a grabber enemy, shield enemy reflection, boss fixes, and the Verifier miniboss for World 2.</li>
+      <li><strong>Weapons:</strong> a flamethrower and a time bomb, plus a fix for projectiles passing through obstacles.</li>
+      <li><strong>UI and tools:</strong> the pause menu, a settings menu, UI hotkeys, and an in-editor debug menu.</li>
+      <li><strong>Documentation:</strong> teammates' wiki pages on movement, health, damage, camera, status effects, spawning, enemy archetypes, and the HUD.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="a-place-for-work">
+      <h2 id="a-place-for-work">Code that gives everyone a place to work</h2>
+      <p>With more people working at once, the files everyone had to touch were where merge conflicts piled up. <code>PlayerUpgradeRuntime</code> had grown into one large class that held the logic for every upgrade, so adding a card meant editing the same file as everyone else. I split it into small behavior classes (dash, on-hit, on-kill, defense, status, and conditional damage), each implementing only the interfaces it needs:</p>
+      <figure>
+      <pre tabindex="0" aria-label="Upgrade behavior interfaces"><code>public interface IUpgradeBehavior
+{
+    void Initialize(UpgradeBehaviorContext context);
+    void Activate();
+    void Deactivate();
+}
+
+public interface ITickingUpgradeBehavior
+{
+    void Tick(float deltaTime);
+}
+
+public interface IAttackDamageModifier
+{
+    void ModifyAttack(UpgradeAttackQuery query, ref UpgradeAttackBonuses bonuses);
+}
+
+public interface IIncomingDamageModifier
+{
+    float GetDamageReduction();
+}
+
+// ...plus on-attack, status-rule, and energy bolt hooks</code></pre>
+      <figcaption>UpgradeBehaviorInterfaces.cs (abbreviated, studio GitLab)</figcaption>
+      </figure>
+      <p>The runtime now keeps a list of registered behaviors and asks each one whether it cares about an event. The same idea drove a central <code>UIManager</code> that every panel registers with, a single pooled audio path, and a small <code>MapChunkLookup</code> class split out of the map spawner.</p>
+    </section>
+
+    <section aria-labelledby="the-wiki">
+      <h2 id="the-wiki">The wiki</h2>
+      <p>The repository includes a wiki in <code>docs/</code>, which has grown to about 35 pages, so new programmers can learn a system before changing it. I kept the home page and table of contents up to date and wrote or co-wrote pages on creating upgrades, the upgrade interface, the UI manager, events, audio, map generation, room prefabs, teleporters, floor progression, and importing a world tileset.</p>
+    </section>
+
+    <section aria-labelledby="still-the-same">
+      <h2 id="still-the-same">Why they're still the same</h2>
+      <p>The biggest lesson was about working on a team. Once more people were contributing, the most useful code I wrote was code that gave everyone else a clear place to put their work: small behavior classes, one UI manager, one audio path. Fewer shared files meant fewer merge conflicts and faster reviews.</p>
+      <p class="todo">[TO FILL IN: your own reflection on why reviewing and programming are still the same job, if you want more than the lesson above]</p>
+    </section>
+
+    <p class="post__more">Want the whole project? Read the full write-up: <a href="../blogs/file-not-found-blog.html">File Not Found: an Isometric 2D Roguelike</a>, or browse the <a href="https://github.com/teemcck/StudioW26RnD">source on GitHub</a>.</p>
+
+    <nav class="post-pager" aria-label="More posts">
+      <a href="upgrades-as-data.html"><span>Previous</span>Representing upgrades as pure data</a>
+      <a href="mru-eviction.html"><span>Next</span>When evicting the line you just used is the right call</a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="Contents">
+    <p class="toc__label">CONTENTS</p>
+    <ol>
+      <li><a href="#a-new-role">A new role</a></li>
+      <li><a href="#reviewing">Reviewing and merging</a></li>
+      <li><a href="#a-place-for-work">Code that gives everyone a place to work</a></li>
+      <li><a href="#the-wiki">The wiki</a></li>
+      <li><a href="#still-the-same">Why they're still the same</a></li>
+    </ol>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="site-footer__copy">© 2026 Tristan McCaskill. Built with love.</span>
+    <nav class="site-footer__links" aria-label="Elsewhere">
+      <a class="lnk" href="https://github.com/teemcck">GitHub ↗</a>
+      <a class="lnk" href="https://www.linkedin.com/in/tristan-mccaskill/">LinkedIn ↗</a>
+      <a class="lnk" href="../resume.pdf">Résumé ↗</a>
+    </nav>
+    <span class="site-footer__prompt" aria-hidden="true">tristan@debian:~$ <span>_</span></span>
+  </div>
+</footer>
+</div>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walking on water without breaking collision | Devlog | Tristan McCaskill</title>
+<meta name="description" content="Opening water colliders only around the player.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<div class="page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="site-nav glass" aria-label="Main">
+    <a class="site-nav__name" href="../">Tristan McCaskill</a>
+    <div class="site-nav__links">
+      <a href="../#about">About</a>
+      <a href="../#experience">Experience</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#jams">Game jams</a>
+      <a href="../devlog/" aria-current="page">Devlog</a>
+    </div>
+    <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap post-layout">
+  <article class="post">
+    <a class="post__back" href="./">← All devlogs</a>
+    <p class="post__kicker eyebrow">DEVLOG / GAMES</p>
+    <h1 class="page-title">Walking on water without breaking collision</h1>
+    <p class="post__byline">by Tristan McCaskill, posted <time datetime="">[DATE]</time></p>
+    <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Mystic Garden</span></div>
+    <figure class="post__hero card glass"><img src="../images/mystic-garden/frostberry.jpg" alt="Walking across a pond after eating a Frostberry" width="1920" height="1080"></figure>
+
+    <div class="tldr">
+      <p class="tldr__label">tl;dr</p>
+      <p>Eating a Frostberry in Mystic Garden lets the player walk on water for a while. Instead of turning collision off for the whole map, I clear the colliders only on water tiles in the 3×3 area around the player and restore them as the player moves on.</p>
+    </div>
+
+    <section aria-labelledby="the-frostberry">
+      <h2 id="the-frostberry">The Frostberry</h2>
+      <p>The Frostberry lets the player walk on water for a while after eating one. It also freezes nearby water so lilypads can be placed there. Water tiles block movement through their tile colliders, so the effect needs to get the player past those colliders without letting them walk through anything else.</p>
+    </section>
+
+    <section aria-labelledby="opening-colliders">
+      <h2 id="opening-colliders">Opening colliders around the player</h2>
+      <p>Rather than turning collision off for the whole map, I clear the colliders only on water tiles in the 3×3 area around the player and remember each tile's original collider so it can be restored:</p>
+      <figure>
+      <pre tabindex="0" aria-label="Opening water colliders around the player"><code>Vector2Int center = World.Round(transform.position);
+HashSet&lt;Vector2Int&gt; needed = new();
+for (int x = -1; x &lt;= 1; x++)
+{
+    for (int y = -1; y &lt;= 1; y++)
+    {
+        Vector2Int position = center + new Vector2Int(x, y);
+        if (!GroundManager.IsBodyOfWater(position)) continue;
+
+        needed.Add(position);
+        if (modifiedWaterColliders.ContainsKey(position)) continue;
+
+        Tile.ColliderType original = World.Instance.GameplayTilemap.GetColliderType((Vector3Int)position);
+        modifiedWaterColliders.Add(position, original);
+        World.Instance.SetTileCollision(position, Tile.ColliderType.None);
+    }
+}
+// Tiles no longer near the player get their original collider back.</code></pre>
+      <figcaption>PlayerMovementController.cs: water walking</figcaption>
+      </figure>
+      <p>As the player moves, the window moves with them. Tiles that leave the 3×3 area get their original collider back, so the rest of the pond keeps blocking movement as usual:</p>
+      <figure>
+<img src="../images/mystic-garden/water-walking-tiles.svg" alt="Diagram: a 5 by 5 grid of pond tiles with the player in the center. The 3 by 3 tiles around the player are open; the outer ring of water tiles still blocks movement." width="520" height="300" loading="lazy" style="max-width: 520px;">
+<figcaption>Only the water tiles in the 3×3 area around the player lose their colliders. Everything else in the pond still blocks movement.</figcaption>
+</figure>
+      <p class="todo">[TO FILL IN: the restore half of the code: the loop that gives tiles outside the 3×3 area their original collider back (from PlayerMovementController.cs)]</p>
+    </section>
+
+    <section aria-labelledby="running-out">
+      <h2 id="running-out">When the effect runs out mid-pond</h2>
+      <p>The difficult case was the effect running out while the player was standing on water. If the colliders came back at that moment, the player would be stuck inside one. So the path stays open after the timer ends until the player steps back onto land, and only then are the colliders restored.</p>
+    </section>
+
+    <section aria-labelledby="lilypads">
+      <h2 id="lilypads">Freezing water for lilypads</h2>
+      <p>The Frostberry also freezes nearby water so lilypads can be placed there.</p>
+      <p class="todo">[TO FILL IN: how freezing and lilypad placement work: which tiles freeze, how long they stay frozen, and how the game decides a lilypad can be placed]</p>
+    </section>
+
+    <section aria-labelledby="alternatives">
+      <h2 id="alternatives">Why not turn off collision another way?</h2>
+      <p class="todo">[TO FILL IN: whether you considered other approaches, such as moving the player to a different collision layer or disabling the water tilemap's collider, and why the 3×3 window won]</p>
+    </section>
+
+    <p class="post__more">Want the whole project? Read the full write-up: <a href="../blogs/mystic-garden-blog.html">Mystic Garden: Factorio meets Stardew Valley</a>.</p>
+
+    <nav class="post-pager" aria-label="More posts">
+      <a href="dijkstra-plant-networks.html"><span>Previous</span>Dijkstra's algorithm… for plant networks?</a>
+      <a href="end-of-game-sequence.html"><span>Next</span>Implementing an End of Game Sequence</a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="Contents">
+    <p class="toc__label">CONTENTS</p>
+    <ol>
+      <li><a href="#the-frostberry">The Frostberry</a></li>
+      <li><a href="#opening-colliders">Opening colliders around the player</a></li>
+      <li><a href="#running-out">When the effect runs out mid-pond</a></li>
+      <li><a href="#lilypads">Freezing water for lilypads</a></li>
+      <li><a href="#alternatives">Why not turn off collision another way?</a></li>
+    </ol>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="site-footer__copy">© 2026 Tristan McCaskill. Built with love.</span>
+    <nav class="site-footer__links" aria-label="Elsewhere">
+      <a class="lnk" href="https://github.com/teemcck">GitHub ↗</a>
+      <a class="lnk" href="https://www.linkedin.com/in/tristan-mccaskill/">LinkedIn ↗</a>
+      <a class="lnk" href="../resume.pdf">Résumé ↗</a>
+    </nav>
+    <span class="site-footer__prompt" aria-hidden="true">tristan@debian:~$ <span>_</span></span>
+  </div>
+</footer>
+</div>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

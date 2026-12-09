@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hades-style floors from hand-built chunks | Devlog | Tristan McCaskill</title>
+<meta name="description" content="Procedural floors stitched from authored rooms.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<div class="page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="site-nav glass" aria-label="Main">
+    <a class="site-nav__name" href="../">Tristan McCaskill</a>
+    <div class="site-nav__links">
+      <a href="../#about">About</a>
+      <a href="../#experience">Experience</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#jams">Game jams</a>
+      <a href="../devlog/" aria-current="page">Devlog</a>
+    </div>
+    <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap post-layout">
+  <article class="post">
+    <a class="post__back" href="./">← All devlogs</a>
+    <p class="post__kicker eyebrow">DEVLOG / GAMES</p>
+    <h1 class="page-title">Hades-style floors from hand-built chunks</h1>
+    <p class="post__byline">by Tristan McCaskill, posted <time datetime="">[DATE]</time></p>
+    <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">File Not Found</span><span class="pill">Procedural generation</span></div>
+    <figure class="post__hero card glass"><img src="../images/file-not-found/chunk-sequence.png" alt="Three isometric chunks laid out in a row, with arrows leading from the start of the level in the first chunk to the end of the level in the last" width="1763" height="448"></figure>
+
+    <div class="tldr">
+      <p class="tldr__label">tl;dr</p>
+      <p>File Not Found builds each floor from hand-authored room and hall prefabs placed one after another. Every space is designed by hand, but the order changes from run to run, and each floor reads as one continuous map.</p>
+    </div>
+
+    <section aria-labelledby="the-idea">
+      <h2 id="the-idea">The idea</h2>
+      <p>Early on, my team and I decided we wanted floors stitched together from hand-built pieces, similar to how Hades builds each run out of hand-authored chambers. Every space is designed by hand, but the order the player sees them in changes from run to run. That kept level design in our hands while still letting each floor feel different.</p>
+      <p>The main difference is that Hades loads one chamber at a time behind a door, while we wanted a floor to read as one continuous map.</p>
+    </section>
+
+    <section aria-labelledby="stitching-chunks">
+      <h2 id="stitching-chunks">Stitching chunks together</h2>
+      <p>To get there, I built the generator around hand-authored isometric room and hall prefabs instead of building every tile at runtime. <code>ChunkSpawner</code> selects a prefab from the pool for the current world, and <code>MapSpawner</code> places each chunk directly after the previous one.</p>
+      <figure>
+      <img src="../images/file-not-found/map-generation-diagram.svg" alt="Diagram: GameplayHandler requests a floor from MapSpawner, MapSpawner asks ChunkSpawner for a chunk, ChunkSpawner returns a prefab, and MapSpawner returns the placed floor to GameplayHandler" width="1236" height="180" loading="lazy">
+      <figcaption>How the gameplay loop, <code>MapSpawner</code>, and <code>ChunkSpawner</code> connect when a floor is generated.</figcaption>
+      </figure>
+      <p>The excerpt below shows the placement step; prefab validation and scene references are omitted.</p>
+      <figure>
+      <pre tabindex="0" aria-label="Placing generated map chunks"><code>GameObject prefab = chunkSpawner.GetRandomMapChunk(band);
+GameObject chunk = Instantiate(prefab, chunkContainer);
+chunk.transform.position = new Vector3(_chunkOffset, 0, 0);
+
+Tilemap tilemap = chunk.GetComponentInChildren&lt;Tilemap&gt;();
+float width = tilemap != null ? tilemap.localBounds.size.x : 10f;
+_chunkOffset += width + chunkSpacing;</code></pre>
+      <figcaption><a href="https://github.com/teemcck/StudioW26RnD/blob/main/Assets/Scripts/World/MapSpawner.cs">MapSpawner.cs: chunk placement</a></figcaption>
+      </figure>
+      <p>Each chunk's width comes from its own tilemap bounds rather than a fixed size, which is what let smaller chunks sit next to the larger rooms without overlapping or leaving uneven gaps.</p>
+    </section>
+
+    <section aria-labelledby="iterating">
+      <h2 id="iterating">Getting it to feel right</h2>
+      <p>It took a few passes. My first version in February just lined chunks up one after another, and most of the next week went into adjusting it: changing the perspective to fit the isometric art, adding smaller chunks so floors didn't feel like the same few rooms repeated, and working on the camera so it followed the player across chunk boundaries. Later I added a camera confiner, using the <a href="https://docs.unity3d.com/Packages/com.unity.cinemachine@3.1/manual/CinemachineConfiner2D.html">Cinemachine Confiner 2D</a> extension, so the view stayed inside the generated map.</p>
+    </section>
+
+    <section aria-labelledby="floor-loop">
+      <h2 id="floor-loop">From chunks to a floor loop</h2>
+      <p>I connected map generation to the run controller. <code>GameplayHandler</code> owns the floor state and sequences the preview, gameplay, cleanup, reward screen, and next floor.</p>
+      <figure>
+      <img src="../images/file-not-found/gameplay-handler-diagram.svg" alt="Diagram: GameplayHandler runs the floor sequence and calls LevelUI for the preview and reward screens, MapSpawner to build the floor, UpgradeManager for upgrade picks, and SceneManager for the boss floor" width="1236" height="436" loading="lazy">
+      <figcaption>The systems <code>GameplayHandler</code> calls as it runs a floor, in the order the sequence reaches them.</figcaption>
+      </figure>
+      <p>The loop took longer to settle than anything else I worked on. Between late March and the April build I reworked it several times. Early on, the flow was spread across separate scenes, and transitions between them were hard to keep in order. I eventually removed the separate gameplay scene and moved the whole sequence into one coroutine, where each step waits for the previous one to finish:</p>
+      <figure>
+      <pre tabindex="0" aria-label="Waiting for a floor to finish before awarding rewards"><code>yield return new WaitUntil(() =&gt; CurrentState == FloorState.FloorEnd);
+
+EnablePlayerMovement(false);
+if (_playerObject != null)
+    _playerObject.SetActive(false);
+DisableAllEnemies();
+
+yield return AwardFloorXpAndRewards();
+if (WorldProgression.IsBossFloor(_floorIndex))
+{
+    SceneManager.LoadScene(bossSceneName);
+    yield break;
+}
+
+RollNextFloor();
+StartCoroutine(FloorSequence());</code></pre>
+      <figcaption><a href="https://github.com/teemcck/StudioW26RnD/blob/main/Assets/Scripts/Core/GameplayHandler.cs">GameplayHandler.cs: floor sequence</a></figcaption>
+      </figure>
+      <p>Waiting for explicit confirmation at each transition keeps a reward screen or scene change from racing ahead of player input. Because the whole loop is one coroutine, the boss floor is just an early exit: it loads the boss scene and stops. Every other floor rolls the next one and starts the same sequence again.</p>
+    </section>
+
+    <section aria-labelledby="scoring">
+      <h2 id="scoring">Scoring a floor</h2>
+      <p>Floor XP combines kills, enemies avoided, and a time bonus. The time component falls toward zero as the player exceeds a par time based on chunk count and difficulty. That way, playing fast is rewarded, but kills still count.</p>
+      <figure>
+      <img src="../images/file-not-found/xp-and-upgrades.jpg" alt="Floor XP breakdown and upgrade cards" width="1920" height="540" loading="lazy">
+      <figcaption>The XP breakdown at the end of a floor, followed by the three upgrade cards offered afterward.</figcaption>
+      </figure>
+      <p>The reward screen shows the components separately before the game opens any upgrade choices, so the player can see where their XP came from.</p>
+    </section>
+
+    <p class="post__more">Want the whole project? Read the full write-up: <a href="../blogs/file-not-found-blog.html">File Not Found: an Isometric 2D Roguelike</a>, or browse the <a href="https://github.com/teemcck/StudioW26RnD">source on GitHub</a>.</p>
+
+    <nav class="post-pager" aria-label="More posts">
+      <a href="seasons-as-an-event.html"><span>Previous</span>One isWinter flag, every tree in the scene</a>
+      <a href="poisson-disk-alternatives.html"><span>Next</span>Alternatives to Poisson Disk enemy distributing</a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="Contents">
+    <p class="toc__label">CONTENTS</p>
+    <ol>
+      <li><a href="#the-idea">The idea</a></li>
+      <li><a href="#stitching-chunks">Stitching chunks together</a></li>
+      <li><a href="#iterating">Getting it to feel right</a></li>
+      <li><a href="#floor-loop">From chunks to a floor loop</a></li>
+      <li><a href="#scoring">Scoring a floor</a></li>
+    </ol>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="site-footer__copy">© 2026 Tristan McCaskill. Built with love.</span>
+    <nav class="site-footer__links" aria-label="Elsewhere">
+      <a class="lnk" href="https://github.com/teemcck">GitHub ↗</a>
+      <a class="lnk" href="https://www.linkedin.com/in/tristan-mccaskill/">LinkedIn ↗</a>
+      <a class="lnk" href="../resume.pdf">Résumé ↗</a>
+    </nav>
+    <span class="site-footer__prompt" aria-hidden="true">tristan@debian:~$ <span>_</span></span>
+  </div>
+</footer>
+</div>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

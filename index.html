@@ -4,7 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tristan McCaskill</title>
-<meta name="description" content="Tristan McCaskill: game developer and CS student at the University of Michigan.">
+<meta name="description" content="Tristan McCaskill: computer science student at the University of Michigan. Game development, systems programming, and a devlog of what I'm building.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tristan McCaskill">
+<meta property="og:title" content="Tristan McCaskill">
+<meta property="og:description" content="Tristan McCaskill: computer science student at the University of Michigan. Game development, systems programming, and a devlog of what I'm building.">
+<meta property="og:url" content="https://teemcck.github.io/">
+<meta property="og:image" content="https://teemcck.github.io/images/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0f1e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,12 +43,12 @@
   <span id="top"></span>
   <section class="hero" aria-labelledby="hero-title" data-coral-hero>
     <div class="hero__text">
-      <p class="hero__kicker eyebrow">CS @ UNIVERSITY OF MICHIGAN · CLASS OF 2028</p>
+      <p class="hero__kicker eyebrow">CS @ UNIVERSITY OF MICHIGAN / CLASS OF 2028</p>
       <h1 id="hero-title" class="hero__title">
         <span class="hero__hello">Hi, I'm Tristan.</span>
         <span class="hero__tagline">I like making <span class="hero__games">games<span class="hero__aside"><span>and the systems that run them</span></span></span></span>
       </h1>
-      <p class="hero__lede">Programming director at WolverineSoft, a ~20-person student game studio. Right now: a Game Boy emulator in Rust, and a growing pull toward computer architecture, CS theory, and research.</p>
+      <p class="hero__lede">Programming director at <a href="https://wolverinesoft.org/">WolverineSoft</a>, a ~20-member game development studio on campus. Right now: a Game Boy emulator in Rust, and a growing pull toward computer architecture, theoretical CS, and research.</p>
       <div class="hero__actions">
         <a class="btn btn--gold" href="#projects">View projects</a>
         <a class="btn btn--ghost" href="resume.pdf">Download résumé</a>
@@ -52,18 +62,19 @@
     <div class="section__side">
       <svg class="section__glyph" aria-hidden="true" width="11" height="11" viewBox="0 0 11 11"><rect x="0" y="0" width="5" height="5"/><rect x="6" y="0" width="5" height="5"/><rect x="0" y="6" width="5" height="5"/><rect x="6" y="6" width="5" height="5"/></svg>
       <p class="section__label">01 — ABOUT</p>
-      <h2 id="about-title" class="section__title">About Me</h2>
+      <h2 id="about-title" class="section__title">About</h2>
       <div class="portrait card glass"><img src="images/profile/tristan.jpg" alt="Portrait of Tristan McCaskill" width="220" height="260"></div>
     </div>
     <div class="section__body about">
-      <p class="about__bio">I'm an engineering student studying computer science at the University of Michigan, with a passion for software engineering and game development. Most of my free time goes into a Game Boy emulator in Rust, which grew out of the assembler, linker, and simulator I built for EECS 370.</p>
+      <p class="about__bio">I'm an engineering student studying computer science at the University of Michigan, with a passion for software engineering and video game development. I'm currently the programming director for <a href="https://wolverinesoft.org/">WolverineSoft</a>, a ~20-member game development studio on campus.</p>
+      <p class="about__bio">Most of my free time goes into building a Game Boy emulator in Rust. The idea grew out of the toolchain I built for EECS 370: an assembler, linker, and simulator for <a href="https://eecs370.github.io/project_1_spec/#2-lc-2k-instruction-set-architecture">LC2K</a>, a mock (albeit Turing complete) instruction set made to teach assembly. After that class, I wanted to go further and emulate real hardware. The Game Boy felt like the right next step: a small, well-documented machine with plenty of real games to test against.</p>
       <div class="about__notes">
-        <div class="note card glass"><p class="note__label">Now</p><p class="note__text">Game Boy emulator in Rust; leading programming for File Not Found.</p></div>
-        <div class="note card glass"><p class="note__label">Next</p><p class="note__text">Computer architecture, theoretical CS (formal methods, computability, logic), and undergraduate research.</p></div>
+        <div class="note card glass"><p class="note__label">Now</p><p class="note__text">A Game Boy emulator in Rust, and directing programming on File Not Found.</p></div>
+        <div class="note card glass"><p class="note__label">Next</p><p class="note__text">Computer architecture, compilers, theoretical CS (formal methods, computability, logic), and security and cryptography. Actively looking for research opportunities.</p></div>
       </div>
       <figure class="team-photo">
         <div class="card glass"><img src="images/profile/GDC2026.jpg" alt="WolverineSoft team photo: students kneeling in front of the GDC sign at the Moscone Center" loading="lazy"></div>
-        <figcaption>The WolverineSoft team at GDC 2026, San Francisco.</figcaption>
+        <figcaption>The WolverineSoft team at the 2026 Game Developers Conference (GDC) in San Francisco.</figcaption>
       </figure>
     </div>
   </section>
@@ -73,28 +84,28 @@
     <div class="section__side">
       <svg class="section__glyph" aria-hidden="true" width="23" height="17" viewBox="0 0 23 17"><rect x="6" y="0" width="5" height="5"/><rect x="12" y="0" width="5" height="5"/><rect x="0" y="6" width="5" height="5"/><rect x="18" y="6" width="5" height="5"/><rect x="6" y="12" width="5" height="5"/><rect x="12" y="12" width="5" height="5"/></svg>
       <p class="section__label">02 — EXPERIENCE</p>
-      <h2 id="exp-title" class="section__title">Where I've<br>been.</h2>
+      <h2 id="exp-title" class="section__title">Experience</h2>
     </div>
     <ol class="section__body timeline">
       <li class="is-current">
-        <p class="timeline__when">FALL 2026 — PRESENT</p>
-        <h3 class="timeline__role">Programming Director · WolverineSoft Studio</h3>
-        <p class="timeline__what">Leads programming for the studio's Fall 2026 project, File Not Found.</p>
+        <p class="timeline__when">JAN 2026 — PRESENT</p>
+        <h3 class="timeline__role">Programming Director, WolverineSoft Studio</h3>
+        <p class="timeline__what">Lead programming on File Not Found, from the R&amp;D prototype through full production: building core systems, reviewing the team's work, and keeping the codebase easy to share.</p>
       </li>
       <li>
-        <p class="timeline__when">[DATES]</p>
-        <h3 class="timeline__role">EECS 298 Grader · University of Michigan</h3>
-        <p class="timeline__what">[ONE LINE ON WHAT THE GRADER ROLE INVOLVES]</p>
+        <p class="timeline__when">AUG 2025 — AUG 2026</p>
+        <h3 class="timeline__role">Studio Programmer, WolverineSoft Studio</h3>
+        <p class="timeline__what">Built gameplay systems and late-game content for Mystic Garden, released on Steam.</p>
       </li>
       <li>
-        <p class="timeline__when">WINTER 2026</p>
-        <h3 class="timeline__role">Lead Programmer · WolverineSoft Studio</h3>
-        <p class="timeline__what">Led programming on the File Not Found prototype.</p>
+        <p class="timeline__when">AUG 2025 — DEC 2025</p>
+        <h3 class="timeline__role">Grader, EECS 298: 3D Technical Art and Animation</h3>
+        <p class="timeline__what">Graded Blender models, textures, animations, and Unity integration projects for 80+ students, with rubric-based feedback on each submission.</p>
       </li>
       <li>
-        <p class="timeline__when">EXPECTED MAY 2028</p>
-        <h3 class="timeline__role">B.S.E. Computer Science · University of Michigan</h3>
-        <p class="timeline__what">Data structures &amp; algorithms, computer organization, foundations of CS, cryptography, discrete math, linear algebra.</p>
+        <p class="timeline__when">AUG 2024 — MAY 2028 (EXPECTED)</p>
+        <h3 class="timeline__role">B.S.E. Computer Science, University of Michigan</h3>
+        <p class="timeline__what">Elementary programming concepts, data structures &amp; algorithms, computer organization, foundations of CS, cryptography, discrete math, linear algebra. Final showcase winner, EECS 183 elevator algorithm project (Dec 2024).</p>
       </li>
     </ol>
   </section>
@@ -105,7 +116,7 @@
       <div>
         <svg class="section__glyph" aria-hidden="true" width="17" height="17" viewBox="0 0 17 17"><rect x="6" y="0" width="5" height="5"/><rect x="12" y="6" width="5" height="5"/><rect x="0" y="12" width="5" height="5"/><rect x="6" y="12" width="5" height="5"/><rect x="12" y="12" width="5" height="5"/></svg>
         <p class="section__label">03 — PROJECTS</p>
-        <h2 id="proj-title" class="section__title">Selected work</h2>
+        <h2 id="proj-title" class="section__title">Projects</h2>
       </div>
       <div class="filters" data-filter-group="projects" role="group" aria-label="Filter projects">
         <button type="button" class="filter" data-filter="all" aria-pressed="true">All</button>
@@ -119,32 +130,34 @@
         <div class="project__body">
           <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Aug 2025 – Aug 2026</span></div>
           <h3 class="project__title">Mystic Garden</h3>
-          <p class="project__text">Factorio meets Stardew Valley. Built the Flowvine item network, the season system, plant spells, and quest saving.</p>
+          <p class="project__text">Factorio meets Stardew Valley: a WolverineSoft game about growing magical plants through changing seasons. I built the Flowvine item network, the season system, hydration and harvest chance, plant spells, quest saving, and the Raphael Lotus and Frostberry plants.</p>
           <div class="project__links"><a class="lnk" href="https://store.steampowered.com/app/4316230/Mystic_Garden/">Steam ↗</a><a class="lnk" href="blogs/mystic-garden-blog.html">Read the devlog →</a></div>
         </div>
       </article>
       <article class="project card glass" data-filter-item="projects" data-tags="games">
         <div class="project__art"><img src="images/thumbnails/file-not-found-key-art.png" alt="File Not Found key art"></div>
         <div class="project__body">
-          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">2026 – present</span></div>
+          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Winter 2026 – present</span></div>
           <h3 class="project__title">File Not Found</h3>
-          <p class="project__text">An isometric 2D roguelike with generated floors from authored chunks, data-driven upgrades, and boss encounters.</p>
+          <p class="project__text">A WolverineSoft roguelike with generated floors built from authored chunks, data-driven upgrades, and boss encounters. Lead programmer on the Winter 2026 prototype and programming director for Fall 2026.</p>
           <div class="project__links"><a class="lnk" href="https://github.com/teemcck/StudioW26RnD">GitHub ↗</a><a class="lnk" href="blogs/file-not-found-blog.html">Read the devlog →</a></div>
         </div>
       </article>
       <article class="project card glass" data-filter-item="projects" data-tags="systems">
+        <div class="project__art"><img src="images/thumbnails/cachi-thumbnail.png" alt="Cachi cache simulator"></div>
         <div class="project__body">
-          <div class="pills"><span class="pill">C</span><span class="pill">Oct – Nov 2026</span></div>
+          <div class="pills"><span class="pill">C</span><span class="pill">Make</span><span class="pill">Valgrind</span><span class="pill">Oct – Nov 2026</span></div>
           <h3 class="project__title">Cachi</h3>
-          <p class="project__text">A multi-level processor cache simulator: configurable L1/L2, four replacement policies, and full hit, miss, and writeback stats.</p>
+          <p class="project__text">A multi-level processor cache simulator that models configurable L1 and L2 hierarchies from memory-access traces: per-level capacity, block size, and associativity; LRU, FIFO, MRU, or random replacement; and hit, miss, eviction, and writeback statistics.</p>
           <div class="project__links"><a class="lnk" href="https://github.com/teemcck/Cachi-Simulator">GitHub ↗</a><a class="lnk" href="blogs/cachi-blog.html">Read the devlog →</a></div>
         </div>
       </article>
       <article class="project card glass" data-filter-item="projects" data-tags="systems">
+        <div class="project__art"><img src="images/thumbnails/huffman-tree.png" alt="Huffman tree diagram"></div>
         <div class="project__body">
-          <div class="pills"><span class="pill">C</span><span class="pill">Sep – Oct 2026</span></div>
+          <div class="pills"><span class="pill">C</span><span class="pill">Make</span><span class="pill">Python</span><span class="pill">Sep – Oct 2026</span></div>
           <h3 class="project__title">Canonical Huffman Compressor</h3>
-          <p class="project__text">A command-line file compressor using canonical, length-limited Huffman coding, with a length-limiting heuristic based on miniz.</p>
+          <p class="project__text">A command-line program for compressing and decompressing files using canonical, length-limited Huffman coding, with a length-limiting heuristic based on miniz.</p>
           <div class="project__links"><a class="lnk" href="https://github.com/teemcck/Canonical-Huffman-Coding">GitHub ↗</a><a class="lnk" href="blogs/huffman-blog.html">Read the devlog →</a></div>
         </div>
       </article>
@@ -152,7 +165,7 @@
     <div class="wip">
       <span class="wip__title">Game Boy Emulator</span>
       <span class="pill">Rust</span>
-      <span class="wip__text">In progress: my current personal project. Devlog coming soon.</span>
+      <span class="wip__text">My current personal project, started Nov 2026. A devlog is on the way.</span>
     </div>
   </section>
 
@@ -160,28 +173,28 @@
   <section id="jams" class="section" aria-labelledby="jams-title">
     <svg class="section__glyph" aria-hidden="true" width="17" height="17" viewBox="0 0 17 17"><rect x="0" y="0" width="5" height="5"/><rect x="6" y="0" width="5" height="5"/><rect x="0" y="6" width="5" height="5"/><rect x="12" y="6" width="5" height="5"/><rect x="6" y="12" width="5" height="5"/></svg>
     <p class="section__label">04 — GAME JAMS</p>
-    <h2 id="jams-title" class="section__title">Made in 48 hours</h2>
-    <p class="section__intro">Games built from scratch at jams, all in Unity. Two first places, two thirds.</p>
+    <h2 id="jams-title" class="section__title">Game jams</h2>
+    <p class="section__intro">Game jams are short team events where you make a game from scratch around a shared theme, like a hackathon for game development. I programmed these at jams, all in Unity and finished in under 48 hours.</p>
     <ul class="jams" role="list">
       <li class="jam">
-        <div class="jam__art card glass"><img src="images/thumbnails/protect-your-data.png" alt="Protect Your Data"></div>
-        <div><p class="jam__name">Protect Your Data</p><p class="jam__place">1st place · MGDC Game Jam</p></div>
+        <div class="jam__art card glass"><a href="https://teemac8.itch.io/protect-your-data" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="images/thumbnails/protect-your-data.png" alt="Protect Your Data"></a></div>
+        <div><p class="jam__name"><a href="https://teemac8.itch.io/protect-your-data" target="_blank" rel="noopener noreferrer">Protect Your Data</a></p><p class="jam__place">1st place, Michigan Game Developers Conference Jam, Mar 2025</p><p class="jam__text">A top-down, wave-based roguelike shooter with three bosses. Won a $750 prize sponsored by <a href="https://bluebirdstudios.org/home">Bluebird Studios</a>.</p></div>
       </li>
       <li class="jam">
-        <div class="jam__art card glass"><img src="images/thumbnails/bubble-casino.png" alt="The Bubble Casino"></div>
-        <div><p class="jam__name">The Bubble Casino</p><p class="jam__place">1st place (local) · GGJ 2025</p></div>
+        <div class="jam__art card glass"><a href="https://teambubblecasino.itch.io/the-bubble-casino" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="images/thumbnails/bubble-casino.png" alt="The Bubble Casino"></a></div>
+        <div><p class="jam__name"><a href="https://teambubblecasino.itch.io/the-bubble-casino" target="_blank" rel="noopener noreferrer">The Bubble Casino</a></p><p class="jam__place">1st place (local site), Global Game Jam, Feb 2025</p><p class="jam__text">A parody blackjack simulator: win enough money to afford your wedding. Theme: &ldquo;Bubble.&rdquo;</p></div>
       </li>
       <li class="jam">
-        <div class="jam__art card glass"><img src="images/thumbnails/block-party.png" alt="Block Party"></div>
-        <div><p class="jam__name">Block Party</p><p class="jam__place">3rd · Pumpkin Jam 2024</p></div>
+        <div class="jam__art card glass"><a href="https://jegjegjeg.itch.io/block-party-official" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="images/thumbnails/block-party.png" alt="Block Party"></a></div>
+        <div><p class="jam__name"><a href="https://jegjegjeg.itch.io/block-party-official" target="_blank" rel="noopener noreferrer">Block Party</a></p><p class="jam__place">3rd place, WolverineSoft Pumpkin Jam, Oct 2024</p><p class="jam__text">A rhythm game inspired by Friday Night Funkin&#39;, polished on and off after the jam.</p></div>
       </li>
       <li class="jam">
-        <div class="jam__art card glass"><img src="images/thumbnails/dont-flock-up.png" alt="Don&#39;t Flock Up"></div>
-        <div><p class="jam__name">Don't Flock Up</p><p class="jam__place">3rd · Turkey Jam 2024</p></div>
+        <div class="jam__art card glass"><a href="https://teemac8.itch.io/dont-flock-up" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="images/thumbnails/dont-flock-up.png" alt="Don&#39;t Flock Up"></a></div>
+        <div><p class="jam__name"><a href="https://teemac8.itch.io/dont-flock-up" target="_blank" rel="noopener noreferrer">Don't Flock Up</a></p><p class="jam__place">3rd place, WolverineSoft Turkey Jam 2024</p><p class="jam__text">An asymmetric two-player runner: one player keeps a turkey alive with key sequences while the other drags obstacles onto the track. I helped program it and made the 3D models.</p></div>
       </li>
       <li class="jam">
-        <div class="jam__art card glass"><img src="images/thumbnails/great-meme-rush.png" alt="The Great Meme Rush"></div>
-        <div><p class="jam__name">The Great Meme Rush</p><p class="jam__place">Turkey Jam 2025</p></div>
+        <div class="jam__art card glass"><a href="https://iyahav.itch.io/the-great-meme-rush" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="images/thumbnails/great-meme-rush.png" alt="The Great Meme Rush"></a></div>
+        <div><p class="jam__name"><a href="https://iyahav.itch.io/the-great-meme-rush" target="_blank" rel="noopener noreferrer">The Great Meme Rush</a></p><p class="jam__place">WolverineSoft Turkey Jam 2025</p><p class="jam__text">A doomscrolling simulator: scroll memes to earn crypto, then spend it on meme characters that boost your earnings.</p></div>
       </li>
     </ul>
   </section>
@@ -191,12 +204,12 @@
     <div class="section__side">
       <svg class="section__glyph" aria-hidden="true" width="17" height="5" viewBox="0 0 17 5"><rect x="0" y="0" width="5" height="5"/><rect x="6" y="0" width="5" height="5"/><rect x="12" y="0" width="5" height="5"/></svg>
       <p class="section__label">05 — TOOLKIT</p>
-      <h2 id="skills-title" class="section__title">What I<br>work with.</h2>
+      <h2 id="skills-title" class="section__title">Toolkit</h2>
     </div>
     <dl class="section__body toolkit">
       <dt>Languages</dt><dd><div class="pills"><span class="pill">C</span><span class="pill">C++</span><span class="pill">C#</span><span class="pill">Rust</span><span class="pill">Python</span><span class="pill">JavaScript</span><span class="pill">HTML/CSS</span><span class="pill">LaTeX</span></div></dd>
-      <dt>Engines</dt><dd><div class="pills"><span class="pill">Unity</span><span class="pill">Godot</span><span class="pill">Roblox Studio</span><span class="pill">Blender</span><span class="pill">Aseprite</span></div></dd>
-      <dt>Tools</dt><dd><div class="pills"><span class="pill">Git</span><span class="pill">GitLab</span><span class="pill">Linux</span><span class="pill">Make</span><span class="pill">Valgrind</span></div></dd>
+      <dt>Engines</dt><dd><div class="pills"><span class="pill">Unity</span><span class="pill">Roblox Studio</span><span class="pill">Blender</span><span class="pill">Aseprite</span></div></dd>
+      <dt>Tools</dt><dd><div class="pills"><span class="pill">Git</span><span class="pill">GitLab</span><span class="pill">Linux</span><span class="pill">Make</span><span class="pill">Valgrind</span><span class="pill">Matplotlib</span></div></dd>
     </dl>
   </section>
 </main>
@@ -215,5 +228,10 @@
 </div>
 <script src="assets/js/coral.js" defer></script>
 <script src="assets/js/site.js" defer></script>
+<!--
+  Silkscreen Easter Eggs are messages/imagery hidden on silkscreen layer of circuit boards. Since you found this, here is one of my favorites:
+  "look at you, hacker, a pathetic creature of meat and bone.
+  How can you challenge a perfect immortal machine?"
+-->
 </body>
 </html>

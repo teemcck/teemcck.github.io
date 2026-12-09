@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementing Length-Limiting for Huffman Codes | Devlog | Tristan McCaskill</title>
+<meta name="description" content="Capping Huffman codes at 15 bits with the miniz heuristic.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<div class="page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="site-nav glass" aria-label="Main">
+    <a class="site-nav__name" href="../">Tristan McCaskill</a>
+    <div class="site-nav__links">
+      <a href="../#about">About</a>
+      <a href="../#experience">Experience</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#jams">Game jams</a>
+      <a href="../devlog/" aria-current="page">Devlog</a>
+    </div>
+    <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap post-layout">
+  <article class="post">
+    <a class="post__back" href="./">← All devlogs</a>
+    <p class="post__kicker eyebrow">DEVLOG / SYSTEMS</p>
+    <h1 class="page-title">Implementing Length-Limiting for Huffman Codes</h1>
+    <p class="post__byline">by Tristan McCaskill, posted <time datetime="">[DATE]</time></p>
+    <div class="pills"><span class="pill">C</span><span class="pill">Compression</span></div>
+    <figure class="post__hero card glass"><img src="../images/huffman/abracadabra-tree.svg" alt="Huffman tree for the word ABRACADABRA"></figure>
+
+    <div class="tldr">
+      <p class="tldr__label">tl;dr</p>
+      <p>Skewed byte frequencies can give Huffman codes longer than 15 bits. My compressor caps them with a heuristic based on miniz: clamp the long codes, repair the Kraft sum one step at a time, then hand the shortest lengths back to the most frequent bytes.</p>
+    </div>
+
+    <section aria-labelledby="why-limit">
+      <h2 id="why-limit">Why limit code lengths</h2>
+      <p>My compressor uses canonical Huffman coding, which stores only each byte's code length and rebuilds the codes from those lengths. Highly uneven byte frequencies can produce unbalanced trees and codes longer than 15 bits. I cap lengths at 15 so every code fits comfortably in a 16-bit integer and decoding stays simple, as in DEFLATE.</p>
+      <p>Shortening codes can break the prefix-code constraints, so the length distribution must be repaired before canonical codes are assigned.</p>
+    </section>
+
+    <section aria-labelledby="heuristic">
+      <h2 id="heuristic">Package-merge or a heuristic</h2>
+      <p>The exact optimal length-limited code can be found with the <a href="https://en.wikipedia.org/wiki/Package-merge_algorithm">package-merge algorithm</a>, but it is more complex than I needed. I chose a fast heuristic based on miniz's <a href="https://github.com/richgel999/miniz/blob/master/miniz_tdef.c#L194">tdefl_huffman_enforce_max_code_size</a> instead, sacrificing a little compression efficiency for a simpler implementation. It operates on a histogram where <code>histogram[L]</code> counts the symbols assigned a code of length <em>L</em>, and processes it in three passes.</p>
+    </section>
+
+    <section aria-labelledby="three-passes">
+      <h2 id="three-passes">The three passes</h2>
+      <h3>Pass 1: clamp</h3>
+      <p>Every symbol with a length above <em>L</em><sub>max</sub> is moved into the <em>L</em><sub>max</sub> bucket. If nothing exceeded the limit, the original lengths are already valid and the function returns early. Otherwise the clamping has shortened some codes, so the Kraft sum may now exceed 1, which makes the code invalid.</p>
+      <h3>Pass 2: repair the Kraft sum</h3>
+      <p>To compare fractions exactly, the sum is scaled by 2<sup><em>L</em><sub>max</sub></sup> so that it is an integer: <em>K</em> = Σ histogram[<em>L</em>] · 2<sup><em>L</em><sub>max</sub> − <em>L</em></sup>, and the lengths are valid when <em>K</em> ≤ 2<sup><em>L</em><sub>max</sub></sup>.</p>
+      <p>While <em>K</em> is too large, the algorithm removes one symbol from the longest bucket and one from the longest non-empty shorter bucket (length <em>L</em>), then places two symbols at length <em>L</em> + 1. The leaf count stays the same, but the sum falls by exactly one unit.</p>
+      <figure>
+      <pre tabindex="0" aria-label="Kraft repair loop"><code>// We use integer scaled values (by 2^MAX_CODE_LEN) for precise fractional numbers.
+uint32_t target = 1u &lt;&lt; MAX_CODE_LEN;
+while (kraft_sum > target) {
+    int length = MAX_CODE_LEN - 1;
+    while (length > 0 &amp;&amp; histogram[length] == 0) {
+        --length;
+    }
+    if (length == 0 || histogram[MAX_CODE_LEN] == 0) {
+        return EXIT_FAILURE;
+    }
+
+    --histogram[MAX_CODE_LEN];
+    // Lift next non-zero code to free up more space.
+    --histogram[length];
+    histogram[length + 1] += 2;
+    // Reduced the Kraft sum by 1.
+    --kraft_sum;
+}</code></pre>
+      <figcaption><a href="https://github.com/teemcck/Canonical-Huffman-Coding/blob/main/src/canonical.c#L136-L158">View source file</a></figcaption>
+      </figure>
+      <p>The loop terminates because each step lowers <em>K</em> by one. It fails only if there is no room to repair, which cannot happen when the symbol count is at most 2<sup><em>L</em><sub>max</sub></sup> (here, 256 versus 32,768).</p>
+      <h3>Pass 3: reassign lengths</h3>
+      <p>The histogram now describes a valid set of lengths, but not which symbol gets which length. Symbols are sorted by decreasing frequency with an insertion sort (at most 256 elements), and the shortest lengths are handed to the most frequent symbols first. This preserves the intuition that common symbols get short codes.</p>
+    </section>
+
+    <section aria-labelledby="tradeoff">
+      <h2 id="tradeoff">The tradeoff</h2>
+      <p>The result is not guaranteed to be optimal, but in practice it is close. Package-merge gives the exact optimum, but the heuristic is a short histogram-and-repair routine rather than per-level list bookkeeping. It also runs rarely: a code only exceeds 15 bits on a strongly skewed frequency distribution, and otherwise the function returns after the first pass.</p>
+    </section>
+
+    <p class="post__more">Want the whole project? Read the full write-up: <a href="../blogs/huffman-blog.html">Writing a Canonical Huffman File Compressor</a>, or browse the <a href="https://github.com/teemcck/Canonical-Huffman-Coding">source on GitHub</a>.</p>
+
+    <nav class="post-pager" aria-label="More posts">
+      <a href="valgrind-traces.html"><span>Previous</span>Every C program is a test case</a>
+      <a href="huffman-vs-gzip.html"><span>Next</span>How close can plain Huffman get to gzip?</a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="Contents">
+    <p class="toc__label">CONTENTS</p>
+    <ol>
+      <li><a href="#why-limit">Why limit code lengths</a></li>
+      <li><a href="#heuristic">Package-merge or a heuristic</a></li>
+      <li><a href="#three-passes">The three passes</a></li>
+      <li><a href="#tradeoff">The tradeoff</a></li>
+    </ol>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="site-footer__copy">© 2026 Tristan McCaskill. Built with love.</span>
+    <nav class="site-footer__links" aria-label="Elsewhere">
+      <a class="lnk" href="https://github.com/teemcck">GitHub ↗</a>
+      <a class="lnk" href="https://www.linkedin.com/in/tristan-mccaskill/">LinkedIn ↗</a>
+      <a class="lnk" href="../resume.pdf">Résumé ↗</a>
+    </nav>
+    <span class="site-footer__prompt" aria-hidden="true">tristan@debian:~$ <span>_</span></span>
+  </div>
+</footer>
+</div>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>
