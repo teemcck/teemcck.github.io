@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Representing upgrades as pure data | Devlog | Tristan McCaskill</title>
-<meta name="description" content="Upgrade cards as two ScriptableObjects and reversible effects.">
+<title>Scaling File Not Found’s upgrade system | Devlog | Tristan McCaskill</title>
+<meta name="description" content="How I built the reward loop and made it possible for the team to add cards and new combat effects.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -25,7 +25,7 @@
       <a href="../#experience">Experience</a>
       <a href="../#projects">Projects</a>
       <a href="../#jams">Game jams</a>
-      <a href="../devlog/" aria-current="page">Devlog</a>
+      <a href="../index.html#devlog" aria-current="page">Devlog</a>
     </div>
     <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
   </nav>
@@ -33,69 +33,60 @@
 
 <main id="main" class="wrap post-layout">
   <article class="post">
-    <a class="post__back" href="./">← All devlogs</a>
+    <a class="post__back" href="../index.html#devlog">← All devlogs</a>
     <p class="post__kicker eyebrow">DEVLOG / GAMES</p>
-    <h1 class="page-title">Representing upgrades as pure data</h1>
+    <h1 class="page-title">Scaling File Not Found’s upgrade system</h1>
     <p class="post__byline">by Tristan McCaskill, posted <time datetime="2026-08-26">Aug 26, 2026</time></p>
-    <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">File Not Found</span><span class="pill">Architecture</span></div>
-    <figure class="post__hero card glass"><img src="../images/file-not-found/upgrade-representation-diagram.svg" alt="Diagram: UpgradeDisplaySO, holding the name, description, art, and rarity, is linked by the same upgradeID to UpgradeEffectsSO, holding the stack limit and effects list, which can mix effect subclasses" width="916" height="820"></figure>
+    <p class="post__context">
+      <span><strong>Project</strong> · <a href="../index.html#project-file-not-found">File Not Found</a>, a roguelike by <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a></span>
+      <span><strong>Role</strong> · Lead programmer on the Winter 2026 prototype and programming director in Fall 2026</span>
+    </p>
+    <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Architecture</span></div>
+    <figure class="post__hero card glass">
+      <img src="../images/file-not-found/upgrade-reward-offer.jpg" alt="An in-game upgrade offer showing Tesla Web, Hungry, and Bulwark with their point costs" width="1600" height="900">
+      <figcaption>A reward offer in the production build. The player can spend upgrade points on one of the three cards or skip the offer.</figcaption>
+    </figure>
 
-    <div class="tldr">
-      <p class="tldr__label">tl;dr</p>
-      <p>Each upgrade card in File Not Found is two ScriptableObject assets joined by an ID: one for what the card shows, one for what it does. Effects are small reversible classes, so adding a card means making assets, not writing a new special case.</p>
-    </div>
+    <p class="post__intro">I built the first upgrade system for the File Not Found prototype. Players needed to pick a card after clearing a floor, and the team needed a way to add cards as we introduced new weapons and combat mechanics.</p>
+
+    <section aria-labelledby="offering-choices">
+      <h2 id="offering-choices">Building the reward loop</h2>
+      <p>I made the upgrade manager build an offer from the cards the player could take. It favors common cards, leaves out cards the player already owns at their limit, and offers each card at most once per reward. When the player picks a card, the manager records the acquisition and applies its effects. The manager keeps that record for the run and reapplies the effects when a later scene creates a replacement player.</p>
+    </section>
 
     <section aria-labelledby="two-assets">
-      <h2 id="two-assets">Two assets per card</h2>
-      <p>I did not want every card to become a special case in the menu or upgrade manager. Each upgrade is represented by two <code>ScriptableObject</code> assets with the same <code>upgradeID</code>. An <code>UpgradeDisplaySO</code> holds the card-facing data: name, description, image, rarity, and category. An <code>UpgradeEffectsSO</code> holds the gameplay side: the shared ID, stack limit, and a list of effect objects.</p>
-      <p>The display asset is plain data. Nothing in it affects gameplay, so an artist or designer can change a card's name, art, or rarity without touching code. The effects asset's methods only loop over its effect list, so it never needs to know what any one effect does.</p>
-      <p>Adding a card takes one display asset and one effects asset with the same ID, both registered with the manager. An effects asset with no matching display is never offered, and a duplicated ID is reported instead of silently treating two cards as one.</p>
+      <h2 id="two-assets">Giving the team a way to add cards</h2>
+      <p>I added a shared card list called the upgrade bank. Each entry links the card’s art and text to its effects and acquisition rules. Designers could assemble a card from effects the game already supported. Hungry, for example, combines an increase to max health with lifesteal. A weapon-specific card can also require that weapon to be in one of the player’s slots before the card appears in an offer.</p>
+      <figure>
+        <img src="../images/file-not-found/upgrade-effects-inspector.png" alt="Unity Inspector showing Hungry’s lifesteal effect and a separate stat change for five max health" width="722" height="587" loading="lazy">
+        <figcaption>Hungry’s effect list combines two entries. The plus button adds an entry, and the type picker determines which fields appear for it. <a href="../images/file-not-found/upgrade-effect-picker.png">View the type picker</a>.</figcaption>
+      </figure>
     </section>
 
     <section aria-labelledby="effects">
-      <h2 id="effects">Effects as interchangeable classes</h2>
-      <p>The effects list is serialized with <code>[SerializeReference]</code> and stores instances of classes derived from <code>UpgradeEffect</code>. Each effect implements the same small contract: <code>Apply</code> changes the run, <code>Remove</code> reverses that change, and <code>GetDescription</code> provides readable text. An effect can also opt into per-frame updates with <code>NeedsTick</code> and <code>Tick</code>.</p>
+      <h2 id="effects">Making room for new mechanics</h2>
+      <p>As the card pool grew, the player’s upgrade script accumulated logic for individual cards. I moved that logic into separate behaviors and gave them standard ways to participate in combat. An upgrade could modify a damage calculation, react to a hit, or respond when an enemy died. The runtime activates the behaviors for the upgrades the player owns.</p>
+      <p>A teammate used that structure to add Tesla Web. A Bounce shot reports which enemies it hit when its chain finishes. Tesla Web uses that result to link those enemies, so damage to one is partly shared with the others.</p>
       <figure>
-      <pre tabindex="0" aria-label="Reusable upgrade effect contract"><code>[System.Serializable]
-public abstract class UpgradeEffect
-{
-    public abstract void Apply(UpgradeContext ctx);
-    public abstract void Remove(UpgradeContext ctx);
-
-    public virtual bool NeedsTick =&gt; false;
-    public virtual void Tick(UpgradeContext ctx, float deltaTime) { }
-
-    public abstract string GetDescription();
-}</code></pre>
-      <figcaption><a href="https://github.com/teemcck/StudioW26RnD/blob/main/Assets/Scripts/Upgrades/Definitions/UpgradeEffect.cs">UpgradeEffect.cs: effect contract</a></figcaption>
+        <img src="../images/file-not-found/upgrade-tesla-web.jpg" alt="Tesla Web’s blue arcs link four enemies on a tiled platform" width="1600" height="900" loading="lazy">
+        <figcaption>Tesla Web links enemies hit by the same Bounce chain. This example was staged in Unity to show the links clearly.</figcaption>
       </figure>
-      <p>A reusable example is <code>StatChangeEffect</code>: each instance names a player stat and stores additive multiplier and flat adjustments. The class implements the operation once, and each asset supplies its own values. Its <code>Remove</code> applies the inverse adjustments, which makes the same effect safe to clear when a run ends.</p>
+      <p>The same reward flow could support a card assembled from existing effects or one that introduced a new mechanic. The team could add the card to the bank and have it work with the offer screen and the run’s upgrade tracking.</p>
     </section>
 
-    <section aria-labelledby="offering-choices">
-      <h2 id="offering-choices">Offering choices</h2>
-      <p>When a reward screen opens, the manager builds a pool of cards the player is still allowed to take, skipping any card with no matching effects asset or one that has reached its stack limit. It then samples choices by rarity and removes each pick from the temporary pool, so one screen cannot show duplicates.</p>
-      <figure>
-      <img src="../images/file-not-found/upgrade-runtime-diagram.svg" alt="Diagram: the manager registers both assets by ID, offers cards to the upgrade UI, receives the picked card, and applies its effects through an UpgradeContext" width="1716" height="537" loading="lazy">
-      <figcaption>The same two assets at runtime: the manager registers them by ID, offers cards to the upgrade UI, and applies the picked card's effects through an <code>UpgradeContext</code>.</figcaption>
-      </figure>
-      <p>Because of this split, the card UI and the upgrade manager don't depend on each other.</p>
-    </section>
+    <p class="post__more"><a href="https://github.com/teemcck/StudioW26RnD">Prototype source on GitHub</a></p>
 
-    <p class="post__more">Want the whole project? Read the full write-up: <a href="../blogs/file-not-found-blog.html">File Not Found: an Isometric 2D Roguelike</a>, or browse the <a href="https://github.com/teemcck/StudioW26RnD">source on GitHub</a>.</p>
-
-    <nav class="post-pager" aria-label="More posts">
-      <a href="poisson-disk-alternatives.html"><span>Previous</span>Alternatives to Poisson Disk enemy distributing</a>
-      <a href="programmer-to-code-reviewer.html"><span>Next</span>From writing code to reviewing it</a>
+    <nav class="post-pager" aria-label="More from File Not Found">
+      <a rel="prev" href="animating-the-void.html"><span>Previous</span>Polishing my Void Shader Effect</a>
     </nav>
   </article>
 
   <aside class="toc" aria-label="Contents">
     <p class="toc__label">CONTENTS</p>
     <ol>
-      <li><a href="#two-assets">Two assets per card</a></li>
-      <li><a href="#effects">Effects as interchangeable classes</a></li>
-      <li><a href="#offering-choices">Offering choices</a></li>
+      <li><a href="#offering-choices">Building the reward loop</a></li>
+      <li><a href="#two-assets">Giving the team a way to add cards</a></li>
+      <li><a href="#effects">Making room for new mechanics</a></li>
     </ol>
   </aside>
 </main>

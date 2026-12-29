@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Implementing Length-Limiting for Huffman Codes | Devlog | Tristan McCaskill</title>
-<meta name="description" content="Capping Huffman codes at 15 bits with the miniz heuristic.">
+<title>Limiting canonical Huffman codes to 15 bits | Devlog | Tristan McCaskill</title>
+<meta name="description" content="How a miniz-derived histogram repair enforces a code-length limit without changing the symbol count.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -25,7 +25,7 @@
       <a href="../#experience">Experience</a>
       <a href="../#projects">Projects</a>
       <a href="../#jams">Game jams</a>
-      <a href="../devlog/" aria-current="page">Devlog</a>
+      <a href="../index.html#devlog" aria-current="page">Devlog</a>
     </div>
     <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
   </nav>
@@ -33,82 +33,56 @@
 
 <main id="main" class="wrap post-layout">
   <article class="post">
-    <a class="post__back" href="./">← All devlogs</a>
+    <a class="post__back" href="../index.html#devlog">← All devlogs</a>
     <p class="post__kicker eyebrow">DEVLOG / SYSTEMS</p>
-    <h1 class="page-title">Implementing Length-Limiting for Huffman Codes</h1>
+    <h1 class="page-title">Limiting canonical Huffman codes to 15 bits</h1>
     <p class="post__byline">by Tristan McCaskill, posted <time datetime="2026-06-04">Jun 4, 2026</time></p>
+    <p class="post__context">
+      <span><strong>Project</strong> · <a href="../index.html#project-huffman">Canonical Huffman Compressor</a>, a command-line tool for lossless file compression</span>
+    </p>
     <div class="pills"><span class="pill">C</span><span class="pill">Compression</span></div>
     <figure class="post__hero card glass"><img src="../images/huffman/abracadabra-tree.svg" alt="Huffman tree for the word ABRACADABRA"></figure>
 
     <div class="tldr">
-      <p class="tldr__label">tl;dr</p>
-      <p>Skewed byte frequencies can give Huffman codes longer than 15 bits. My compressor caps them with a heuristic based on miniz: clamp the long codes, repair the Kraft sum one step at a time, then hand the shortest lengths back to the most frequent bytes.</p>
+      <p class="tldr__label">Summary</p>
+      <p>I added a length-limiting pass between building the Huffman tree and assigning the canonical codes.</p>
     </div>
 
     <section aria-labelledby="why-limit">
-      <h2 id="why-limit">Why limit code lengths</h2>
-      <p>My compressor uses canonical Huffman coding, which stores only each byte's code length and rebuilds the codes from those lengths. Highly uneven byte frequencies can produce unbalanced trees and codes longer than 15 bits. I cap lengths at 15 so every code fits comfortably in a 16-bit integer and decoding stays simple, as in DEFLATE.</p>
-      <p>Shortening codes can break the prefix-code constraints, so the length distribution must be repaired before canonical codes are assigned.</p>
+      <h2 id="why-limit">The constraint introduced by the file format</h2>
+      <p>The compressor first builds a Huffman tree from byte frequencies and uses leaf depths as code lengths. A sufficiently skewed distribution can produce a code longer than the format’s 15-bit limit. I added a limiting pass so the canonical codebook fits the encoder’s representation. The challenge was to preserve a valid prefix code after changing the lengths.</p>
     </section>
 
     <section aria-labelledby="heuristic">
-      <h2 id="heuristic">Package-merge or a heuristic</h2>
-      <p>The exact optimal length-limited code can be found with the <a href="https://en.wikipedia.org/wiki/Package-merge_algorithm">package-merge algorithm</a>, but it is more complex than I needed. I chose a fast heuristic based on miniz's <a href="https://github.com/richgel999/miniz/blob/master/miniz_tdef.c#L194">tdefl_huffman_enforce_max_code_size</a> instead, sacrificing a little compression efficiency for a simpler implementation. It operates on a histogram where <code>histogram[L]</code> counts the symbols assigned a code of length <em>L</em>, and processes it in three passes.</p>
+      <h2 id="heuristic">Working with a length histogram</h2>
+      <p>I used a repair heuristic derived from miniz. It starts with a histogram in which bucket <var>L</var> counts codes of length <var>L</var>. If every code is already within the limit, the function keeps the original lengths. Otherwise, it moves all longer lengths to bucket 15. Shorter codes consume more of the available prefix space, so this first pass can leave the histogram oversubscribed.</p>
     </section>
 
     <section aria-labelledby="three-passes">
-      <h2 id="three-passes">The three passes</h2>
-      <h3>Pass 1: clamp</h3>
-      <p>Every symbol with a length above <em>L</em><sub>max</sub> is moved into the <em>L</em><sub>max</sub> bucket. If nothing exceeded the limit, the original lengths are already valid and the function returns early. Otherwise the clamping has shortened some codes, so the Kraft sum may now exceed 1, which makes the code invalid.</p>
-      <h3>Pass 2: repair the Kraft sum</h3>
-      <p>To compare fractions exactly, the sum is scaled by 2<sup><em>L</em><sub>max</sub></sup> so that it is an integer: <em>K</em> = Σ histogram[<em>L</em>] · 2<sup><em>L</em><sub>max</sub> − <em>L</em></sup>, and the lengths are valid when <em>K</em> ≤ 2<sup><em>L</em><sub>max</sub></sup>.</p>
-      <p>While <em>K</em> is too large, the algorithm removes one symbol from the longest bucket and one from the longest non-empty shorter bucket (length <em>L</em>), then places two symbols at length <em>L</em> + 1. The leaf count stays the same, but the sum falls by exactly one unit.</p>
-      <figure>
-      <pre tabindex="0" aria-label="Kraft repair loop"><code>// We use integer scaled values (by 2^MAX_CODE_LEN) for precise fractional numbers.
-uint32_t target = 1u &lt;&lt; MAX_CODE_LEN;
-while (kraft_sum > target) {
-    int length = MAX_CODE_LEN - 1;
-    while (length > 0 &amp;&amp; histogram[length] == 0) {
-        --length;
-    }
-    if (length == 0 || histogram[MAX_CODE_LEN] == 0) {
-        return EXIT_FAILURE;
-    }
-
-    --histogram[MAX_CODE_LEN];
-    // Lift next non-zero code to free up more space.
-    --histogram[length];
-    histogram[length + 1] += 2;
-    // Reduced the Kraft sum by 1.
-    --kraft_sum;
-}</code></pre>
-      <figcaption><a href="https://github.com/teemcck/Canonical-Huffman-Coding/blob/main/src/canonical.c#L136-L158">View source file</a></figcaption>
-      </figure>
-      <p>The loop terminates because each step lowers <em>K</em> by one. It fails only if there is no room to repair, which cannot happen when the symbol count is at most 2<sup><em>L</em><sub>max</sub></sup> (here, 256 versus 32,768).</p>
-      <h3>Pass 3: reassign lengths</h3>
-      <p>The histogram now describes a valid set of lengths, but not which symbol gets which length. Symbols are sorted by decreasing frequency with an insertion sort (at most 256 elements), and the shortest lengths are handed to the most frequent symbols first. This preserves the intuition that common symbols get short codes.</p>
+      <h2 id="three-passes">Repairing the histogram, then reassigning lengths</h2>
+      <p>I compute the Kraft sum in integer units of a 15-bit slot. One code of length <var>L</var> occupies 2<sup>15 − <var>L</var></sup> slots, and all codes together must fit in 32,768 slots. While the histogram exceeds that limit, the function removes one entry from bucket 15. It also takes one entry from the longest nonempty shorter bucket and replaces it with two entries one bit longer. Those two entries occupy the same space as the shorter one they replace. The overall step keeps the symbol count fixed while releasing one slot.</p>
+      <p>Once the histogram fits, I order the observed bytes by decreasing frequency and assign its shortest lengths first. Canonical code assignment then uses length and byte value to produce a deterministic bit pattern for each symbol. <a href="https://github.com/teemcck/Canonical-Huffman-Coding/blob/b12f765/src/canonical.c">Canonical code and length-limiting source</a>.</p>
     </section>
 
     <section aria-labelledby="tradeoff">
-      <h2 id="tradeoff">The tradeoff</h2>
-      <p>The result is not guaranteed to be optimal, but in practice it is close. Package-merge gives the exact optimum, but the heuristic is a short histogram-and-repair routine rather than per-level list bookkeeping. It also runs rarely: a code only exceeds 15 bits on a strongly skewed frequency distribution, and otherwise the function returns after the first pass.</p>
+      <h2 id="tradeoff">Testing validity separately from compression</h2>
+      <p>Package-merge can optimize code lengths subject to a maximum. The histogram heuristic gives up that guarantee for a smaller implementation. For this format the properties I needed to verify were that all observed bytes kept a code, the lengths fit, and the rebuilt codebook still round-tripped the input. Compression ratio is a separate measurement.</p>
     </section>
 
-    <p class="post__more">Want the whole project? Read the full write-up: <a href="../blogs/huffman-blog.html">Writing a Canonical Huffman File Compressor</a>, or browse the <a href="https://github.com/teemcck/Canonical-Huffman-Coding">source on GitHub</a>.</p>
+    <p class="post__more"><a href="https://github.com/teemcck/Canonical-Huffman-Coding">Project source on GitHub</a></p>
 
-    <nav class="post-pager" aria-label="More posts">
-      <a href="valgrind-traces.html"><span>Previous</span>Every C program is a test case</a>
-      <a href="huffman-vs-gzip.html"><span>Next</span>How close can plain Huffman get to gzip?</a>
+    <nav class="post-pager" aria-label="More from Canonical Huffman Compressor">
+      <a rel="next" href="huffman-vs-gzip.html"><span>Next</span>Benchmarking bytewise Huffman coding against gzip</a>
     </nav>
   </article>
 
   <aside class="toc" aria-label="Contents">
     <p class="toc__label">CONTENTS</p>
     <ol>
-      <li><a href="#why-limit">Why limit code lengths</a></li>
-      <li><a href="#heuristic">Package-merge or a heuristic</a></li>
-      <li><a href="#three-passes">The three passes</a></li>
-      <li><a href="#tradeoff">The tradeoff</a></li>
+      <li><a href="#why-limit">The constraint introduced by the file format</a></li>
+      <li><a href="#heuristic">Working with a length histogram</a></li>
+      <li><a href="#three-passes">Repairing the histogram, then reassigning lengths</a></li>
+      <li><a href="#tradeoff">Testing validity separately from compression</a></li>
     </ol>
   </aside>
 </main>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dijkstra's algorithm… for plant networks? | Devlog | Tristan McCaskill</title>
-<meta name="description" content="Routing items through Flowvine networks by transfer time.">
+<title>Routing items through Flowvine networks | Devlog | Tristan McCaskill</title>
+<meta name="description" content="Finding connected vines, choosing outputs by travel time, and recovering interrupted transfers.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -25,7 +25,7 @@
       <a href="../#experience">Experience</a>
       <a href="../#projects">Projects</a>
       <a href="../#jams">Game jams</a>
-      <a href="../devlog/" aria-current="page">Devlog</a>
+      <a href="../index.html#devlog" aria-current="page">Devlog</a>
     </div>
     <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
   </nav>
@@ -33,150 +33,122 @@
 
 <main id="main" class="wrap post-layout">
   <article class="post">
-    <a class="post__back" href="./">← All devlogs</a>
+    <a class="post__back" href="../index.html#devlog">← All devlogs</a>
     <p class="post__kicker eyebrow">DEVLOG / GAMES</p>
-    <h1 class="page-title">Dijkstra's algorithm… for plant networks?</h1>
+    <h1 class="page-title">Routing items through Flowvine networks</h1>
     <p class="post__byline">by Tristan McCaskill, posted <time datetime="2025-12-22">Dec 22, 2025</time></p>
-    <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Mystic Garden</span><span class="pill">Algorithms</span></div>
-    <figure class="post__hero card glass"><img src="../images/mystic-garden/flowvine-network.jpg" alt="A Flowvine network carrying harvested items into storage" width="1920" height="1080"></figure>
+    <p class="post__context">
+      <span><strong>Project</strong> · <a href="../index.html#project-mystic-garden">Mystic Garden</a>, a farming and automation game by <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a></span>
+      <span><strong>Role</strong> · Studio programmer, Fall 2025–Summer 2026</span>
+    </p>
+    <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Algorithms</span></div>
+    <figure class="post__hero card glass">
+      <video controls muted loop playsinline preload="metadata" width="1280" height="720" poster="../images/mystic-garden/flowvine-hover-poster.jpg" aria-label="Flowvine route preview in Mystic Garden">
+        <source src="../videos/mystic-garden-flowvine-hover.mp4" type="video/mp4">
+      </video>
+      <figcaption>Flowvines carry harvested items across the farm to storage.</figcaption>
+    </figure>
 
     <div class="tldr">
-      <p class="tldr__label">tl;dr</p>
-      <p>In Mystic Garden, Flowvines are vines that carry harvested items to storage, like conveyors in a factory game. Each connected network is found with a breadth-first search, and every item takes the fastest route to an output, found with Dijkstra's algorithm using each vine's transfer time as the edge weight.</p>
+      <p class="tldr__label">Summary</p>
+      <p>I used breadth-first search to discover each connected network and Dijkstra’s algorithm to route items to an output by travel time.</p>
     </div>
 
+    <section aria-labelledby="project-context">
+      <h2 id="project-context">The transport plant</h2>
+      <p>My first assignment was to build a plant that could move harvested items across the farm. The assignment gave me room to decide how the plant would work, so I took inspiration from Factorio’s belts and splitters when implementing its tile connections and item transport.</p>
+      <figure>
+        <img src="../images/mystic-garden/factorio-belt-splitters.png" alt="Top-down Factorio examples of conveyor belt splitters. In the upper-left example, one belt carrying gray items feeds two outgoing belts." width="1387" height="649" loading="lazy">
+        <figcaption>Factorio’s conveyor splitters are a reference for tile-based item transport. The upper-left example shows one incoming belt feeding two outputs. <a href="https://www.factorio.com/blog/post/fff-225">Image from Wube Software’s Friday Facts #225</a>.</figcaption>
+      </figure>
+    </section>
+
     <section aria-labelledby="the-pipe-plant">
-      <h2 id="the-pipe-plant">The pipe plant</h2>
-      <p>My first task on Mystic Garden was a "pipe plant": a vine the player grows tile by tile that picks up items and carries them to storage containers. I divided this logic into three systems, later renamed <code>FlowvineManager</code>, <code>FlowvineSystem</code>, and <code>FlowvineSegment</code> to fit the game's theme.</p>
-      <ul>
-      <li><strong>Manager:</strong> a single shared registry of every segment by tile position and every system that currently exists.</li>
-      <li><strong>Segment:</strong> one tile of flowvine. It knows its four connections, its neighbors, and which system it belongs to.</li>
-      <li><strong>System:</strong> one connected network of segments. It knows its inputs and outputs, finds routes between them, and moves items along those routes.</li>
-      </ul>
-      <p>Each segment has four connection flags that say whether that side is connected to another vine, pulling items in, pushing items out, or not connected at all. Segments also have a mode that marks them as an input, an output, or a plain transfer piece.</p>
+      <h2 id="the-pipe-plant">Representing a tile-based transport network</h2>
+      <p>I took inspiration from entity-component-system (ECS) design by separating state on individual tiles from work that needs the whole network. A <code>FlowvineSegment</code> stores its four connections. A <code>FlowvineSystem</code> tracks the inputs and outputs of one connected network and handles routing and delivery. The shared <code>FlowvineManager</code> indexes segments by tile coordinate so a segment can look up its neighbors directly.</p>
+      <figure>
+        <pre tabindex="0" aria-label="C sharp code for adding a segment to a network"><code>public void AddSegment(FlowvineSegment segment)
+{
+    segment.BFSExplored = true;
+    segments.Add(segment.FlowvinePos, segment);
+    segment.system?.DisableSystem();
+    segment.system = this;
+}</code></pre>
+        <figcaption>In <code>FlowvineManager.cs</code>, the new system marks a segment as visited, invalidates its old network, and takes ownership of the segment.</figcaption>
+      </figure>
     </section>
 
     <section aria-labelledby="finding-a-network">
-      <h2 id="finding-a-network">Finding a network with breadth-first search</h2>
-      <p>A system is built from any one segment with a breadth-first search, which collects everything that segment is connected to and records the inputs and outputs it finds:</p>
-      <figure>
-      <pre tabindex="0" aria-label="Building a Flowvine system with breadth-first search"><code>public FlowvineSystem(FlowvineSegment root)
-{
-    List&lt;FlowvineSegment&gt; queue = new() { root };
-    AddSegment(root);
-
-    while (queue.Count &gt; 0)
-    {
-        FlowvineSegment current = queue[0];
-        queue.RemoveAt(0);
-
-        foreach (FlowvineSegment neighbor in current.neighborsList)
-        {
-            if (neighbor == null || !neighbor.ActiveInNetwork)
-                continue;
-            // ...skip neighbors on a side that isn't connected
-
-            if (!neighbor.BFSExplored)
-            {
-                queue.Add(neighbor);
-                AddSegment(neighbor);
-            }
-        }
-        TrackEndpoint(current); // Records inputs and outputs.
-    }
-    FlowvineManager.Instance.systems.Add(this);
-}</code></pre>
-      <figcaption>FlowvineManager.cs: FlowvineSystem constructor (condensed)</figcaption>
-      </figure>
-      <p>Placing, removing, or reconfiguring a segment flags it and its neighbors for an update, and on its next frame the segment throws away its old system and builds a new one from itself. This keeps the expensive work local: cutting a vine only rebuilds the network it touched instead of every vine on the map.</p>
+      <h2 id="finding-a-network">Discovering connected segments</h2>
+      <p>I used breadth-first search to build each network. Starting at one active segment, the search queues connected neighbors and records any inputs and outputs it visits. Editing a connection invalidates the old system and flags affected segments for rebuilding. If the player cuts a vine in two, each half can form its own network without rebuilding vines elsewhere on the farm.</p>
     </section>
 
     <section aria-labelledby="routing">
-      <h2 id="routing">Routing items by transfer time</h2>
-      <p>Once networks could branch, an item needed to know which output to go to. Each segment moves an item after a delay that comes from the plant's own action delay (which is based on the plant's upgrade level), so different routes take different amounts of time.</p>
-      <p>I had just learned Dijkstra's algorithm in EECS 281, and it fit the problem well. The nodes are vine segments, the edge weights are each segment's transfer time, and the distance is how long an item takes to arrive. The search finds the fastest route from the input to each output and picks the fastest of those:</p>
+      <h2 id="routing">Choosing an output by travel time</h2>
+      <p>Once a network could branch, counting tiles was insufficient for finding the “closest” output vine. The player can use an Upgrade Potion to level up a Flowvine, reducing its configured delay from 1.0 to 0.8 and then 0.6 seconds. I used the delay of the segment being left as the cost of moving to its neighbor.</p>
       <figure>
-      <pre tabindex="0" aria-label="Finding the fastest route through a Flowvine system"><code>while (unsettled.Count &gt; 0)
+        <pre tabindex="0" aria-label="C sharp code for reading the transfer delay"><code>public float GetTransferRate()
 {
-    FlowvineSegment current = ClosestUnsettledSegment(unsettled, traversalTimes);
-    unsettled.Remove(current);
-
-    if (current == outputFlowvine)
-    {
-        // ...record the total transfer time
-        path = ReconstructPath(inputFlowvine, outputFlowvine, previousSegments);
-        return path != null;
-    }
-
-    foreach (FlowvineSegment neighbor in current.neighborsList)
-    {
-        // ...skip missing or unconnected neighbors
-        float newTime = traversalTimes[current] + current.GetTransferRate();
-
-        // Only update if this is a faster route
-        if (!traversalTimes.ContainsKey(neighbor) || newTime &lt; traversalTimes[neighbor])
-        {
-            traversalTimes[neighbor] = newTime;
-            previousSegments[neighbor] = current;
-            if (!unsettled.Contains(neighbor))
-                unsettled.Add(neighbor);
-        }
-    }
+    return plant.actionDelay;
 }</code></pre>
-      <figcaption>FlowvineManager.cs: FlowvineSystem shortest transfer path (condensed)</figcaption>
+        <figcaption><code>FlowvineSegment.cs</code> reads the current delay set by the plant’s level.</figcaption>
       </figure>
-      <p>Networks are small, so a simple linear scan for the closest unsettled segment was fast enough and easier to read than a priority queue.</p>
+      <p>I ran Dijkstra’s algorithm from the input to each output and kept the quickest reachable route. The networks were small enough that I used a linear scan to find the next segment to visit.</p>
+      <figure>
+        <pre tabindex="0" aria-label="Pseudocode for Dijkstra’s algorithm and output selection"><code>For each output:
+    Set the input’s travel time to 0
+    Start with only the input in the candidate list
+    While candidates remain:
+        Remove the candidate with the lowest travel time
+        If it is the output, recover the route and stop this search
+        For each connected neighbor:
+            Time = current time + current segment’s delay
+            If that improves the neighbor’s time:
+                Save the new time and predecessor
+                Add the neighbor to the candidates if absent
+
+Choose the reachable output with the lowest total time</code></pre>
+        <figcaption>Abbreviated pseudocode for the searches in <code>FlowvineManager.cs</code>. Predecessors give the ordered route back from each output.</figcaption>
+      </figure>
     </section>
 
     <section aria-labelledby="never-losing-an-item">
-      <h2 id="never-losing-an-item">Never losing an item</h2>
-      <p>Items in transit were the main source of bugs. If the player cut a vine while an item was moving, the item could disappear. The transfer now runs as a coroutine that checks every frame whether its system is still enabled. If not, it drops the item back where it started. If the destination inventory is full or missing, the item drops at the output instead.</p>
-      <figure>
-      <pre tabindex="0" aria-label="Returning items when a system is broken mid-transfer"><code>while (elapsed &lt; transferTime)
-{
-    if (!systemEnabled)
-    {
-        ItemEntityManager.Spawn(item, respawnPos); // System broke mid-transfer
-        yield break;
-    }
-    elapsed += Time.deltaTime;
-    yield return null;
-}
-
-if (targetInventory == null || !targetInventory.InsertItem(item /* ... */).inserted)
-    ItemEntityManager.Spawn(item, outputPos);</code></pre>
-      <figcaption>FlowvineManager.cs: FlowvineSystem transfer coroutine (condensed)</figcaption>
-      </figure>
-      <p>With branching networks, it isn't obvious where an item will end up, so I reused the same route search to build an overlay. Hovering over a matured segment highlights every route that passes through it, so the player can see which output each input will feed before any items move.</p>
-      <figure>
-      <video controls muted loop playsinline preload="metadata" width="1280" height="720" poster="../images/mystic-garden/flowvine-hover-poster.jpg" aria-label="Hovering over a Flowvine segment">
-      <source src="../videos/mystic-garden-flowvine-hover.mp4" type="video/mp4">
-      </video>
-      <figcaption>Hovering a segment shows its tooltip, including its current mode (Transfer), harvest chance, and edit controls.</figcaption>
-      </figure>
+      <h2 id="never-losing-an-item">Handling edits during a transfer</h2>
+      <p>In testing, cutting a vine could remove an item that was already in transit. The transfer coroutine now checks whether the system is still enabled while the item is traveling and again before delivery. If a rebuild has disabled the network, it drops the item at its starting position. If the route completes but its destination inventory is missing or rejects the item, it drops the item at the output.</p>
     </section>
 
     <section aria-labelledby="takeaways">
-      <h2 id="takeaways">Takeaways</h2>
-      <p>The Flowvine shipped with the game, and it changed how I approach new problems. Routing felt hard until I recognized it as a shortest-path problem I had already studied; after that, the algorithm was the easy part and the real work was fitting it into the game's existing systems.</p>
+      <h2 id="takeaways">Previewing the route</h2>
+      <p>In the June 2026 rework, I reused the route search for a hover preview. Hovering over an input shows its route. Hovering elsewhere shows routes that pass through that segment. I animated tea-seed sprites along those paths by advancing each sprite’s distance and interpolating between the centers of adjacent tiles.</p>
+      <figure>
+        <img src="../images/mystic-garden/flowvine-route-preview.png" alt="A hovered Flowvine tile in Transfer mode, with seed markers tracing the vine toward a chest." width="1280" height="720" loading="lazy">
+        <figcaption>Hovering over a transfer segment shows the routes that pass through it toward the chest.</figcaption>
+      </figure>
+      <figure>
+        <pre tabindex="0" aria-label="C sharp code for interpolating between tile centers"><code>float segmentLength = Vector3.Distance(start, end);
+if (distance &lt;= segmentLength)
+{
+    return Vector3.Lerp(start, end, distance / segmentLength);
+}</code></pre>
+        <figcaption>In <code>FlowvineRouteUnderlay.cs</code>, once the remaining distance fits within a step, interpolation places the seed between its two tile centers.</figcaption>
+      </figure>
+      <p>The preview lets a player verify where a new connection sends items before a transfer starts. Reusing the route search means the overlay reflects the same delays and connections that determine where an item goes.</p>
     </section>
 
-    <p class="post__more">Want the whole project? Read the full write-up: <a href="../blogs/mystic-garden-blog.html">Mystic Garden: Factorio meets Stardew Valley</a>.</p>
-
-    <nav class="post-pager" aria-label="More posts">
-      <span></span>
-      <a href="walking-on-water.html"><span>Next</span>Walking on water without breaking collision</a>
+    <nav class="post-pager" aria-label="More from Mystic Garden">
+      <a rel="next" href="walking-on-water.html"><span>Next</span>Building Frostberry’s water-crossing effects</a>
     </nav>
   </article>
 
   <aside class="toc" aria-label="Contents">
     <p class="toc__label">CONTENTS</p>
     <ol>
-      <li><a href="#the-pipe-plant">The pipe plant</a></li>
-      <li><a href="#finding-a-network">Finding a network with breadth-first search</a></li>
-      <li><a href="#routing">Routing items by transfer time</a></li>
-      <li><a href="#never-losing-an-item">Never losing an item</a></li>
-      <li><a href="#takeaways">Takeaways</a></li>
+      <li><a href="#project-context">The transport plant</a></li>
+      <li><a href="#the-pipe-plant">Representing a tile-based transport network</a></li>
+      <li><a href="#finding-a-network">Discovering connected segments</a></li>
+      <li><a href="#routing">Choosing an output by travel time</a></li>
+      <li><a href="#never-losing-an-item">Handling edits during a transfer</a></li>
+      <li><a href="#takeaways">Previewing the route</a></li>
     </ol>
   </aside>
 </main>

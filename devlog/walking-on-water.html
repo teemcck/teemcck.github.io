@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Walking on water without breaking collision | Devlog | Tristan McCaskill</title>
-<meta name="description" content="Opening water colliders only around the player.">
+<title>Building Frostberry’s water-crossing effects | Devlog | Tristan McCaskill</title>
+<meta name="description" content="How the Frostberry lets the player cross water and how the plant creates walkable ice around itself.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -25,7 +25,7 @@
       <a href="../#experience">Experience</a>
       <a href="../#projects">Projects</a>
       <a href="../#jams">Game jams</a>
-      <a href="../devlog/" aria-current="page">Devlog</a>
+      <a href="../index.html#devlog" aria-current="page">Devlog</a>
     </div>
     <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
   </nav>
@@ -33,87 +33,81 @@
 
 <main id="main" class="wrap post-layout">
   <article class="post">
-    <a class="post__back" href="./">← All devlogs</a>
+    <a class="post__back" href="../index.html#devlog">← All devlogs</a>
     <p class="post__kicker eyebrow">DEVLOG / GAMES</p>
-    <h1 class="page-title">Walking on water without breaking collision</h1>
+    <h1 class="page-title">Building Frostberry’s water-crossing effects</h1>
     <p class="post__byline">by Tristan McCaskill, posted <time datetime="2026-08-14">Aug 14, 2026</time></p>
-    <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Mystic Garden</span></div>
+    <p class="post__context">
+      <span><strong>Project</strong> · <a href="../index.html#project-mystic-garden">Mystic Garden</a>, a farming and automation game by <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a></span>
+      <span><strong>Role</strong> · Studio programmer, Fall 2025–Summer 2026</span>
+    </p>
+    <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span></div>
     <figure class="post__hero card glass"><img src="../images/mystic-garden/frostberry.jpg" alt="Walking across a pond after eating a Frostberry" width="1920" height="1080"></figure>
 
-    <div class="tldr">
-      <p class="tldr__label">tl;dr</p>
-      <p>Eating a Frostberry in Mystic Garden lets the player walk on water for a while. Instead of turning collision off for the whole map, I clear the colliders only on water tiles in the 3×3 area around the player and restore them as the player moves on.</p>
-    </div>
+    <p class="post__intro">I was assigned to build the Frostberry, a plant with two ways to cross water. Eating its berry would let the player walk on water temporarily. Growing the plant near a shore would freeze nearby water into walkable ice.</p>
 
     <section aria-labelledby="the-frostberry">
-      <h2 id="the-frostberry">The Frostberry</h2>
-      <p>The Frostberry lets the player walk on water for a while after eating one. It also freezes nearby water so lilypads can be placed there. Water tiles block movement through their tile colliders, so the effect needs to get the player past those colliders without letting them walk through anything else.</p>
-    </section>
-
-    <section aria-labelledby="opening-colliders">
-      <h2 id="opening-colliders">Opening colliders around the player</h2>
-      <p>Rather than turning collision off for the whole map, I clear the colliders only on water tiles in the 3×3 area around the player and remember each tile's original collider so it can be restored:</p>
+      <h2 id="the-frostberry">Implementing temporary water walking</h2>
+      <p>When the player eats a Frostberry, the item controller reads the berry’s 12-second duration and starts a countdown in the movement controller. The movement controller updates the water colliders as the player crosses.</p>
       <figure>
-      <pre tabindex="0" aria-label="Opening water colliders around the player"><code>Vector2Int center = World.Round(transform.position);
-HashSet&lt;Vector2Int&gt; needed = new();
-for (int x = -1; x &lt;= 1; x++)
-{
-    for (int y = -1; y &lt;= 1; y++)
-    {
-        Vector2Int position = center + new Vector2Int(x, y);
-        if (!GroundManager.IsBodyOfWater(position)) continue;
-
-        needed.Add(position);
-        if (modifiedWaterColliders.ContainsKey(position)) continue;
-
-        Tile.ColliderType original = World.Instance.GameplayTilemap.GetColliderType((Vector3Int)position);
-        modifiedWaterColliders.Add(position, original);
-        World.Instance.SetTileCollision(position, Tile.ColliderType.None);
-    }
-}
-// Tiles no longer near the player get their original collider back.</code></pre>
-      <figcaption>PlayerMovementController.cs: water walking</figcaption>
+        <video controls muted playsinline preload="metadata" width="1280" height="720" aria-label="Crossing the river on foot after eating a Frostberry">
+          <source src="../videos/mystic-garden-frostberry-water-walking.mp4" type="video/mp4">
+        </video>
+        <figcaption>Eating a Frostberry lets the player cross water on foot.</figcaption>
       </figure>
-      <p>As the player moves, the window moves with them. Tiles that leave the 3×3 area get their original collider back, so the rest of the pond keeps blocking movement as usual:</p>
+      <p id="opening-colliders">Opening only the tile under the player’s feet would leave the next tile blocking their path. I used a 3x3 window so the player could step onto any neighboring water tile. The movement controller rounds the player’s position to a grid cell and tracks the water tiles within that cell and its eight neighbors. When the window shifts, newly covered water tiles open and tiles that fall outside it regain collision. Tiles still covered by the window stay open.</p>
+      <figure class="collision-window">
+        <div class="collision-window__panels">
+          <div>
+            <div class="collision-window__frame">
+              <img src="../images/mystic-garden/frostberry-window-before.png" alt="The player stands in the center of a highlighted three-by-three grid on the river." width="420" height="330" loading="lazy">
+              <svg viewBox="0 0 420 330" aria-hidden="true" focusable="false">
+                <rect class="collision-window__open" x="132" y="92" width="133.5" height="133.5"/>
+                <path class="collision-window__lines" d="M176.5 92v133.5m44.5-133.5v133.5M132 136.5h133.5m-133.5 44.5h133.5"/>
+              </svg>
+            </div>
+            <div class="collision-window__label">Before the step</div>
+          </div>
+          <div>
+            <div class="collision-window__frame">
+              <img src="../images/mystic-garden/frostberry-window-after.png" alt="The player has moved one tile right. The highlighted grid follows, leaving a dashed column on the left." width="420" height="330" loading="lazy">
+              <svg viewBox="0 0 420 330" aria-hidden="true" focusable="false">
+                <path class="collision-window__restored" d="M176.5 92H132v133.5h44.5M132 136.5h44.5m-44.5 44.5h44.5"/>
+                <rect class="collision-window__open" x="176.5" y="92" width="133.5" height="133.5"/>
+                <path class="collision-window__lines" d="M221 92v133.5m44.5-133.5v133.5M176.5 136.5H310m-133.5 44.5H310"/>
+              </svg>
+            </div>
+            <div class="collision-window__label">One tile to the right</div>
+          </div>
+        </div>
+        <figcaption>The solid grid marks the water tiles with collision disabled. As the window moves right, the water tiles in the dashed column regain their colliders.</figcaption>
+      </figure>
+      <p>The timer can expire while the player is still crossing. Restoring collision immediately could leave the player inside a collider, so the window keeps following them until they reach dry land. The controller then restores the remaining colliders. It also releases them if the controller is disabled.</p>
+    </section>
+
+    <section aria-labelledby="local-ice">
+      <h2 id="local-ice">Freezing water within two tiles of the plant</h2>
+      <p>I reused the game’s winter tiles in a local overlay so the Frostberry could freeze a patch of shoreline while the rest of the farm stayed in summer. The mature plant’s effect extends two tiles in each direction, forming a 5x5 area. If the plant is hydrated and its range reaches water, it registers the area with <code>SeasonalTileSwitcher</code>. The switcher reveals the winter tiles in the patch and disables collision on the water tiles it freezes. It releases the area if the plant dehydrates or loses the effect.</p>
       <figure>
-<img src="../images/mystic-garden/water-walking-tiles.svg" alt="Diagram: a 5 by 5 grid of pond tiles with the player in the center. The 3 by 3 tiles around the player are open; the outer ring of water tiles still blocks movement." width="520" height="300" loading="lazy" style="max-width: 520px;">
-<figcaption>Only the water tiles in the 3×3 area around the player lose their colliders. Everything else in the pond still blocks movement.</figcaption>
-</figure>
-      <p class="todo">[TO FILL IN: the restore half of the code: the loop that gives tiles outside the 3×3 area their original collider back (from PlayerMovementController.cs)]</p>
+        <video controls muted playsinline preload="metadata" width="1280" height="720" aria-label="A Frostberry matures, freezes nearby river tiles, and the player steps onto the ice">
+          <source src="../videos/mystic-garden-frostberry-local-ice.mp4" type="video/mp4">
+        </video>
+        <figcaption>As the Frostberry matures, the shore around it ices over. The player can step onto the ice while the rest of the river stays open water.</figcaption>
+      </figure>
+      <p>Both effects can overlap on the same tile. The world saves the original collider when the first effect opens a tile, then restores it after the last effect releases it. That lets the player walk out of range without restoring the collider on a tile that is still frozen.</p>
     </section>
 
-    <section aria-labelledby="running-out">
-      <h2 id="running-out">When the effect runs out mid-pond</h2>
-      <p>The difficult case was the effect running out while the player was standing on water. If the colliders came back at that moment, the player would be stuck inside one. So the path stays open after the timer ends until the player steps back onto land, and only then are the colliders restored.</p>
-    </section>
-
-    <section aria-labelledby="lilypads">
-      <h2 id="lilypads">Freezing water for lilypads</h2>
-      <p>The Frostberry also freezes nearby water so lilypads can be placed there.</p>
-      <p class="todo">[TO FILL IN: how freezing and lilypad placement work: which tiles freeze, how long they stay frozen, and how the game decides a lilypad can be placed]</p>
-    </section>
-
-    <section aria-labelledby="alternatives">
-      <h2 id="alternatives">Why not turn off collision another way?</h2>
-      <p class="todo">[TO FILL IN: whether you considered other approaches, such as moving the player to a different collision layer or disabling the water tilemap's collider, and why the 3×3 window won]</p>
-    </section>
-
-    <p class="post__more">Want the whole project? Read the full write-up: <a href="../blogs/mystic-garden-blog.html">Mystic Garden: Factorio meets Stardew Valley</a>.</p>
-
-    <nav class="post-pager" aria-label="More posts">
-      <a href="dijkstra-plant-networks.html"><span>Previous</span>Dijkstra's algorithm… for plant networks?</a>
-      <a href="end-of-game-sequence.html"><span>Next</span>Implementing an End of Game Sequence</a>
+    <nav class="post-pager" aria-label="More from Mystic Garden">
+      <a rel="prev" href="dijkstra-plant-networks.html"><span>Previous</span>Routing items through Flowvine networks</a>
+      <a rel="next" href="end-of-game-sequence.html"><span>Next</span>Implementing the Raphael Lotus ending</a>
     </nav>
   </article>
 
   <aside class="toc" aria-label="Contents">
     <p class="toc__label">CONTENTS</p>
     <ol>
-      <li><a href="#the-frostberry">The Frostberry</a></li>
-      <li><a href="#opening-colliders">Opening colliders around the player</a></li>
-      <li><a href="#running-out">When the effect runs out mid-pond</a></li>
-      <li><a href="#lilypads">Freezing water for lilypads</a></li>
-      <li><a href="#alternatives">Why not turn off collision another way?</a></li>
+      <li><a href="#the-frostberry">Implementing temporary water walking</a></li>
+      <li><a href="#local-ice">Freezing water within two tiles of the plant</a></li>
     </ol>
   </aside>
 </main>

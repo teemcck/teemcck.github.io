@@ -7,11 +7,11 @@ My personal portfolio site, written in plain HTML, CSS, and JavaScript. It's sty
 ## Structure
 
 - `index.html`: hub page with the home, projects, jams, and skills tabs (keys 1-4 switch tabs)
-- `blogs/*-blog.html`: project devlogs
+- `devlog/*.html`: individual devlog posts and a post template
 - `css/style.css`: every style on the site; the default theme (kanagawa dragon) is in `:root` and the others are `html[data-theme="..."]` blocks
 - `js/settings.js`: the [fx] menu (theme, scanlines, text glow, pixel font), saved in localStorage; also redraws the favicon in the current theme's colors
 - `js/hub.js`: tab switching on the hub page
-- `js/blog.js`: contents list on the devlogs
+- `assets/js/site.js`: devlog filters and contents highlighting
 - `js/preview.js`: click an image to enlarge it
 - `favicon.svg`, `favicon.png`, `apple-touch-icon.png`: the pixel "tm" icon in the default theme's colors
 - `images/`, `videos/`: media, grouped by project; `images/og-card.png` is the link preview image

@@ -3,9 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>
-      Implementing an End of Game Sequence | Devlog | Tristan McCaskill
-    </title>
+    <title>Implementing the Raphael Lotus ending | Devlog | Tristan McCaskill</title>
     <meta
       name="description"
       content="The Raphael Lotus, the plant that ends the game."
@@ -33,7 +31,7 @@
             <a href="../#experience">Experience</a>
             <a href="../#projects">Projects</a>
             <a href="../#jams">Game jams</a>
-            <a href="../devlog/" aria-current="page">Devlog</a>
+            <a href="../index.html#devlog" aria-current="page">Devlog</a>
           </div>
           <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
         </nav>
@@ -41,16 +39,19 @@
 
       <main id="main" class="wrap post-layout">
         <article class="post">
-          <a class="post__back" href="./">← All devlogs</a>
+          <a class="post__back" href="../index.html#devlog">← All devlogs</a>
           <p class="post__kicker eyebrow">DEVLOG / GAMES</p>
-          <h1 class="page-title">Implementing an End of Game Sequence</h1>
+          <h1 class="page-title">Implementing the Raphael Lotus ending</h1>
           <p class="post__byline">
             by Tristan McCaskill, posted
             <time datetime="2026-07-28">Jul 28, 2026</time>
           </p>
+          <p class="post__context">
+            <span><strong>Project</strong> · <a href="../index.html#project-mystic-garden">Mystic Garden</a>, a farming and automation game by <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a></span>
+            <span><strong>Role</strong> · Studio programmer, Fall 2025–Summer 2026</span>
+          </p>
           <div class="pills">
-            <span class="pill">Unity</span><span class="pill">C#</span
-            ><span class="pill">Mystic Garden</span>
+            <span class="pill">Unity</span><span class="pill">C#</span>
           </div>
           <figure class="post__hero card glass">
             <img
@@ -62,121 +63,85 @@
           </figure>
 
           <div class="tldr">
-            <p class="tldr__label">tl;dr</p>
-            <p>
-              The Raphael Lotus is the plant that triggers the ending sequence
-              of one of my Studio's games, Mystic Garden. Growing it is a puzzle
-              with three conditions. The rules are checked at each growth phase,
-              an update-order bug had to be fixed so a matured lotus can't
-              decay, and maturing publishes an event for the rest of the game to
-              react to.
-            </p>
+            <p class="tldr__label">Summary</p>
+            <p>I implemented the Raphael Lotus growth checks and the handoff from a mature plant to Mystic Garden’s ending screen.</p>
           </div>
 
           <section aria-labelledby="the-puzzle">
-            <h2 id="the-puzzle">Task</h2>
-            <p>
-              The Raphael Lotus is the plant that triggers the ending sequence
-              of one of my Studio's games, Mystic Garden. The idea I received
-              from the designer was that it should be a puzzle to grow, with
-              three conditions that must be met for it to mature. The player
-              must figure out how to satisfy all three conditions at once. 
-              
-              *fix formatting here to be list indendation.
-              It must be watered above 95%, be under the effect of a nearby Caxius
-              plant, and get rain within a day of planting. If any condition
-              fails, the lotus decays at its next growth stage instead of
-              maturing.
-            </p>
+            <h2 id="the-puzzle">Raphael Lotus growth requirements</h2>
+            <p>The Raphael Lotus is the late-game plant that unlocks Mystic Garden’s ending.</p>
+            <ul>
+              <li>At least 95% water at each growth checkpoint.</li>
+              <li>The effect of a nearby Caxius at each growth checkpoint.</li>
+              <li>A new rain event forecast to start within 24 in-game hours of planting.</li>
+            </ul>
           </section>
 
           <section aria-labelledby="checking-the-rules">
-            <h2 id="checking-the-rules">
-              Checking the rules at each growth phase
-            </h2>
-            <p>
-              The rules are checked in <code>RaphaelInvalidator</code>, but only
-              when the plant moves to a new growth phase rather than every
-              frame. Checking every frame would let a brief dip in water ruin
-              the lotus before the player could react. Checking at phase changes
-              matches how players think about the plant: each stage is a
-              checkpoint. ** talk more about raphael invalidator, what it touches.
-            </p>
-          </section>
-
-          <section aria-labelledby="update-order">
-            <h2 id="update-order">An update-order bug</h2>
-            <p>
-              The lotus and its invalidator are separate components, and Unity
-              doesn't guarantee which one updates first. On the frame the lotus
-              matured, the invalidator could still report it as invalid and
-              schedule a decay. I fixed it by checking maturity first in the
-              lotus itself. Once it has matured, decay can no longer be
-              triggered, whatever the other component reads.
-            </p>
-            <figure>
-              <pre
-                tabindex="0"
-                aria-label="Checking maturity before decay"
-              ><code>if (!matured &amp;&amp; plant.lifecycleStage == Plant.LifecycleStage.Matured)
-{
-    matured = true;
-    OnMaturity();
-}
-
-if (!matured &amp;&amp; invalidator.Invalid &amp;&amp; !decayed)
-{
-    decayed = true;
-    plant.ScheduleDecay(invalidator.InvalidReason);
-}</code></pre>
-              <figcaption>RaphaelLotus.cs: maturity before decay</figcaption>
+            <h2 id="checking-the-rules">Choosing when to validate the rules</h2>
+            <p>I split the work between two main components. <code>RaphaelInvalidator</code> checks the rain forecast at planting and holds the result until the first growth checkpoint. At each checkpoint it also checks the lotus’s water level and whether it has the Caxius effect. Checking at a phase change gives the player time to correct a drop in water before the next check.</p>
+            <p><code>RaphaelLotus</code> handles what happens to the plant. If the invalidator reports a failed condition, the lotus decays when it would otherwise advance to its next growth stage. If the plant reaches maturity, the same component handles its expanded footprint and enables the final interaction.</p>
+            <figure class="lotus-timeline">
+              <ol class="lotus-timeline__steps" aria-label="Raphael Lotus growth checks and outcomes">
+                <li>
+                  <div class="lotus-timeline__art">
+                    <img src="../images/mystic-garden/raphael-lotus-planted.png" alt="Newly planted Raphael Lotus" width="20" height="21" loading="lazy">
+                  </div>
+                  <h3>At planting</h3>
+                  <code>RaphaelInvalidator</code>
+                  <p>Read the rain forecast. Save the result for the first growth checkpoint.</p>
+                </li>
+                <li>
+                  <div class="lotus-timeline__art">
+                    <img src="../images/mystic-garden/raphael-lotus-growing.png" alt="Growing Raphael Lotus" width="27" height="26" loading="lazy">
+                    <img src="../images/mystic-garden/caxius-mature.png" alt="Mature Caxius" width="16" height="16" loading="lazy">
+                  </div>
+                  <h3>At growth checkpoints</h3>
+                  <code>RaphaelInvalidator</code>
+                  <p>Use the forecast result at the first checkpoint. Check water and the Caxius effect as the lotus advances.</p>
+                </li>
+                <li>
+                  <div class="lotus-timeline__art">
+                    <img src="../images/mystic-garden/raphael-lotus-mature.png" alt="Mature Raphael Lotus" width="72" height="72" loading="lazy">
+                  </div>
+                  <h3>Decay or maturity</h3>
+                  <code>RaphaelLotus</code>
+                  <p>After a failed check, the lotus enters decay when its next growth stage is due. Clicking a mature lotus starts the ending.</p>
+                </li>
+              </ol>
             </figure>
           </section>
 
-          <section aria-labelledby="ending-the-game">
-            <h2 id="ending-the-game">Ending the game</h2>
-            <p>
-              Once it matures, the lotus pauses its growth, expands to take up
-              the tiles around it, and publishes a
-              <code>RaphaelLotusMaturedEvent</code> for the rest of the game to
-              react to.
-            </p>
-            <p class="todo">
-              [TO FILL IN: what happens after RaphaelLotusMaturedEvent fires
-              (the end-of-game sequence itself: cutscene, credits, save state),
-              and which parts you built]
-            </p>
+          <section aria-labelledby="update-order">
+            <h2 id="update-order">Giving maturity priority over decay</h2>
+            <p>Unity could update the two components in either order. On the frame the plant became mature, the invalidator could still expose a stale failure. I made the lotus observe the plant’s mature state before acting on that failure. The mature flag is set before the maturity handler runs, and the decay branch requires that flag to be false.</p>
+            <p>Maturity pauses growth, claims a square of nine tiles centered on the lotus, and switches the plant to its larger collider. A later fix split the area operation into validation followed by mutation. Checking the entire area first prevents an invalid tile from aborting the operation after some neighboring objects have already been removed.</p>
           </section>
 
-          <p class="post__more">
-            Want the whole project? Read the full write-up:
-            <a href="../blogs/mystic-garden-blog.html"
-              >Mystic Garden: Factorio meets Stardew Valley</a
-            >.
-          </p>
+          <section aria-labelledby="ending-the-game">
+            <h2 id="ending-the-game">Opening the ending after a click</h2>
+            <p>The mature plant publishes <code>RaphaelLotusMaturedEvent</code> and becomes eligible for interaction. The ending starts when the player clicks the mature lotus. I made that path single-use, disabled the click target, started the finale sprite transition and sound, and opened the ending panel. The panel shows playtime, in-game days, soil tilled, and seeds planted. It pauses gameplay and lets the player resume or return to the main menu. I also added a scene lookup for the calendar when the panel prefab has no calendar reference.</p>
+            <figure>
+              <video controls muted playsinline preload="metadata" width="1280" height="720" poster="../images/mystic-garden/raphael-lotus-ending-poster.jpg" aria-label="The Raphael Lotus blooms and the player clicks it to open the ending panel">
+                <source src="../videos/mystic-garden-raphael-lotus-ending.mp4" type="video/mp4" />
+              </video>
+              <figcaption>Clicking the mature Lotus opens the Ending Reached panel with the player’s final stats.</figcaption>
+            </figure>
+            <p>Loading a mature lotus restores its footprint, collider, and mature sprite without replaying the growth transition. Separating maturity, restoration, and player interaction kept loading a save from behaving like a new ending. Each entry point could restore or change exactly the state it was responsible for.</p>
+          </section>
 
-          <nav class="post-pager" aria-label="More posts">
-            <a href="walking-on-water.html"
-              ><span>Previous</span>Walking on water without breaking
-              collision</a
-            >
-            <a href="seasons-as-an-event.html"
-              ><span>Next</span>One isWinter flag, every tree in the scene</a
-            >
+          <nav class="post-pager" aria-label="More from Mystic Garden">
+            <a rel="prev" href="walking-on-water.html"><span>Previous</span>Building Frostberry’s water-crossing effects</a>
           </nav>
         </article>
 
         <aside class="toc" aria-label="Contents">
           <p class="toc__label">CONTENTS</p>
           <ol>
-            <li><a href="#the-puzzle">A plant that's a puzzle</a></li>
-            <li>
-              <a href="#checking-the-rules"
-                >Checking the rules at each growth phase</a
-              >
-            </li>
-            <li><a href="#update-order">An update-order bug</a></li>
-            <li><a href="#ending-the-game">Ending the game</a></li>
+            <li><a href="#the-puzzle">Raphael Lotus growth requirements</a></li>
+            <li><a href="#checking-the-rules">Choosing when to validate the rules</a></li>
+            <li><a href="#update-order">Giving maturity priority over decay</a></li>
+            <li><a href="#ending-the-game">Opening the ending after a click</a></li>
           </ol>
         </aside>
       </main>

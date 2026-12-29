@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polishing my Void Shader Effect | Devlog | Tristan McCaskill</title>
+<meta name="description" content="How I anchored the void in world space, added waterlines and platform motion, and gave each world its own palette.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Instrument+Serif:ital@1&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<div class="page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="site-nav glass" aria-label="Main">
+    <a class="site-nav__name" href="../">Tristan McCaskill</a>
+    <div class="site-nav__links">
+      <a href="../#about">About</a>
+      <a href="../#experience">Experience</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#jams">Game jams</a>
+      <a href="../index.html#devlog" aria-current="page">Devlog</a>
+    </div>
+    <a class="btn btn--light btn--small" href="../resume.pdf">Résumé</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap post-layout">
+  <article class="post">
+    <a class="post__back" href="../index.html#devlog">← All devlogs</a>
+    <p class="post__kicker eyebrow">DEVLOG / GAMES</p>
+    <h1 class="page-title">Polishing my Void Shader Effect</h1>
+    <p class="post__byline">by Tristan McCaskill, posted <time datetime="2026-12-29">Dec 29, 2026</time></p>
+    <p class="post__context">
+      <span><strong>Project</strong> · <a href="../index.html#project-file-not-found">File Not Found</a>, a roguelike by <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a></span>
+      <span><strong>Role</strong> · Programming director, Fall 2026</span>
+    </p>
+    <div class="pills"><span class="pill">Unity</span><span class="pill">Shaders</span></div>
+
+    <figure class="post__hero">
+      <img src="../images/file-not-found/void-comparison.jpg" alt="Before and after views side by side. On the left, the platform stands above a dark purple backdrop. On the right, the same platform is partly submerged in a pale blue void." width="1500" height="422">
+      <figcaption><strong>Before</strong> on the left and <strong>after</strong> on the right. I recreated the original screen-space backdrop in the current build with the waterline and bobbing off.</figcaption>
+    </figure>
+
+    <p class="post__intro">I built the original void effect for File Not Found in Unity’s Shader Graph. I wanted to iterate on it during the polish pass so the platforms looked partly submerged and the void stayed in place as the camera followed the player.</p>
+
+    <section aria-labelledby="world-space">
+      <h2 id="world-space">Anchoring the void to the world</h2>
+      <p>The original void was drawn as a screen-space background. Its pattern stayed in the same place on the screen as the camera moved past the floor. I moved the backdrop onto a surface in the scene and made its shader sample the pattern using world coordinates. The surface still adjusts to cover the camera view as it moves and zooms. Sampling in world space keeps the pattern aligned with the room.</p>
+    </section>
+
+    <section aria-labelledby="waterline">
+      <h2 id="waterline">Adding a waterline and platform bob</h2>
+      <p>I used a mask on the tile art to identify the sides of a platform. The tilemap tells the shader which sides border open void. The shader draws a thin waterline along those edges and fades the lower part of the tile face into the surface.</p>
+      <p>The waterline and bubbles follow a slow tide. The platforms bob on the same rhythm with a smaller motion. I applied the bob in the shader so it moves the artwork independently of the collision geometry.</p>
+      <figure>
+        <video controls muted playsinline preload="metadata" width="1280" height="720" poster="../images/file-not-found/void-motion-poster.jpg" aria-label="Camera pans along an Upper Strata platform while the void and waterline move around its edge">
+          <source src="../videos/file-not-found-void-motion.mp4" type="video/mp4">
+        </video>
+        <figcaption>A close-up camera pan in Upper Strata shows how the pattern stays in place and how the platform and waterline move together.</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="world-palettes">
+      <h2 id="world-palettes">Coloring the void per world</h2>
+      <p>I put the background, ripple, and waterline colors in each world’s configuration. The floor generator gives the backdrop and the platform edges the same palette. Rooms can also supply their own colors. The upgrade room uses that override when the player arrives.</p>
+      <figure>
+        <div class="void-comparison">
+          <div>
+            <img src="../images/file-not-found/void-lower-strata.jpg" alt="Lower Strata room with an olive void and a yellow-green waterline" width="1120" height="630" loading="lazy">
+            <span class="void-comparison__label">Lower Strata</span>
+          </div>
+          <div>
+            <img src="../images/file-not-found/void-lockdown.jpg" alt="Lockdown room with a dark red void and a pink waterline" width="1120" height="630" loading="lazy">
+            <span class="void-comparison__label">Lockdown</span>
+          </div>
+        </div>
+        <figcaption>The same room layout in Lower Strata and Lockdown shows how each palette carries through to the waterline.</figcaption>
+      </figure>
+      <p>The backdrop and waterline now share one palette wherever the surface is used. I can tune how a world looks through its configuration and reuse the same rendering across its floors and boss arenas.</p>
+    </section>
+
+    <nav class="post-pager" aria-label="More from File Not Found">
+      <a rel="next" href="upgrades-as-data.html"><span>Next</span>Scaling File Not Found’s upgrade system</a>
+    </nav>
+  </article>
+
+  <aside class="toc" aria-label="Contents">
+    <p class="toc__label">CONTENTS</p>
+    <ol>
+      <li><a href="#world-space">Anchoring the void to the world</a></li>
+      <li><a href="#waterline">Adding a waterline and platform bob</a></li>
+      <li><a href="#world-palettes">Coloring the void per world</a></li>
+    </ol>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="site-footer__copy">© 2026 Tristan McCaskill. Built with love.</span>
+    <nav class="site-footer__links" aria-label="Elsewhere">
+      <a class="lnk" href="https://github.com/teemcck">GitHub ↗</a>
+      <a class="lnk" href="https://www.linkedin.com/in/tristan-mccaskill/">LinkedIn ↗</a>
+      <a class="lnk" href="../resume.pdf">Résumé ↗</a>
+    </nav>
+    <span class="site-footer__prompt" aria-hidden="true">tristan@debian:~$ <span>_</span></span>
+  </div>
+</footer>
+</div>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

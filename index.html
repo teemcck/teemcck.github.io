@@ -43,12 +43,10 @@
   <span id="top"></span>
   <section class="hero" aria-labelledby="hero-title" data-coral-hero>
     <div class="hero__text">
-      <p class="hero__kicker eyebrow">CS @ UNIVERSITY OF MICHIGAN / CLASS OF 2028</p>
       <h1 id="hero-title" class="hero__title">
         <span class="hero__hello">Hi, I'm Tristan.</span>
         <span class="hero__tagline">I like making <span class="hero__games">games<span class="hero__aside"><span>and the systems that run them</span></span></span></span>
       </h1>
-      <p class="hero__lede">Programming director at <a href="https://wolverinesoft.org/">WolverineSoft</a>, a ~20-member game development studio on campus. Right now: a Game Boy emulator in Rust, and a growing pull toward computer architecture, theoretical CS, and research.</p>
       <div class="hero__actions">
         <a class="btn btn--gold" href="#projects">View projects</a>
         <a class="btn btn--ghost" href="resume.pdf">Download résumé</a>
@@ -57,29 +55,17 @@
     <div class="hero__coral" aria-hidden="true" data-coral-region></div>
   </section>
 
-  <section id="about" class="section section--split" aria-labelledby="about-title">
-    <div class="section__side">
-      <p class="section__label">01 — ABOUT</p>
-      <h2 id="about-title" class="section__title">About</h2>
-      <div class="portrait card glass"><img src="images/profile/tristan.jpg" alt="Portrait of Tristan McCaskill" width="220" height="260"></div>
-    </div>
-    <div class="section__body about">
-      <p class="about__bio">I'm an engineering student studying computer science at the University of Michigan, with a passion for software engineering and video game development. I'm currently the programming director for <a href="https://wolverinesoft.org/">WolverineSoft</a>, a ~20-member game development studio on campus.</p>
-      <p class="about__bio">Most of my free time goes into building a Game Boy emulator in Rust. The idea grew out of the toolchain I built for EECS 370: an assembler, linker, and simulator for <a href="https://eecs370.github.io/project_1_spec/#2-lc-2k-instruction-set-architecture">LC2K</a>, a mock (albeit Turing complete) instruction set made to teach assembly. After that class, I wanted to go further and emulate real hardware. The Game Boy felt like the right next step: a small, well-documented machine with plenty of real games to test against.</p>
-      <div class="about__notes">
-        <div class="note card glass"><p class="note__label">Now</p><p class="note__text">A Game Boy emulator in Rust, and directing programming on File Not Found.</p></div>
-        <div class="note card glass"><p class="note__label">Next</p><p class="note__text">Computer architecture, compilers, theoretical CS (formal methods, computability, logic), and security and cryptography. Actively looking for research opportunities.</p></div>
-      </div>
-      <figure class="team-photo">
-        <div class="card glass"><img src="images/profile/GDC2026.jpg" alt="WolverineSoft team photo: students kneeling in front of the GDC sign at the Moscone Center" loading="lazy"></div>
-        <figcaption>The WolverineSoft team at the 2026 Game Developers Conference (GDC) in San Francisco.</figcaption>
-      </figure>
+  <section id="about" class="section" aria-labelledby="about-title">
+    <h2 id="about-title" class="section__title">About me</h2>
+    <img class="about__portrait" src="images/profile/tristan.jpg" alt="Portrait of Tristan McCaskill" width="320" height="356">
+    <div class="about__copy">
+      <p>I study computer science at the University of Michigan and expect to graduate in May 2028. My academic interests include computer architecture, operating systems, and theory of computation, particularly computational complexity and computability.</p>
+      <p>I'm the programming director at <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a>, the university's student game development studio. I lead a team of about 20 developers building games in Unity. I design core systems, set coding standards, and review the team's code.</p>
     </div>
   </section>
 
   <section id="experience" class="section section--split" aria-labelledby="exp-title">
     <div class="section__side">
-      <p class="section__label">02 — EXPERIENCE</p>
       <h2 id="exp-title" class="section__title">Experience</h2>
     </div>
     <ol class="section__body timeline">
@@ -87,6 +73,10 @@
         <p class="timeline__when">JAN 2026 — PRESENT</p>
         <h3 class="timeline__role">Programming Director, WolverineSoft Studio</h3>
         <p class="timeline__what">Lead programming on File Not Found, from the R&amp;D prototype through full production: building core systems, reviewing the team's work, and keeping the codebase easy to share.</p>
+        <figure class="team-photo">
+          <img src="images/profile/GDC2026.jpg" alt="WolverineSoft team at the GDC sign in San Francisco" width="1280" height="960" loading="lazy">
+          <figcaption>The WolverineSoft team at GDC 2026 in San Francisco.</figcaption>
+        </figure>
       </li>
       <li>
         <p class="timeline__when">AUG 2025 — AUG 2026</p>
@@ -109,7 +99,6 @@
   <section id="projects" class="section" aria-labelledby="proj-title">
     <div class="projects__head">
       <div>
-        <p class="section__label">03 — PROJECTS</p>
         <h2 id="proj-title" class="section__title">Projects</h2>
       </div>
       <div class="filters" data-filter-group="projects" role="group" aria-label="Filter projects">
@@ -119,47 +108,66 @@
       </div>
     </div>
     <div class="projects">
-      <article class="project card glass" data-filter-item="projects" data-tags="games">
-        <div class="project__art"><img src="images/thumbnails/mystic-garden-key-art.jpg" alt="Mystic Garden key art"></div>
+      <article id="project-mystic-garden" class="project card" data-filter-item="projects" data-tags="games">
+        <img class="project__art" src="images/thumbnails/mystic-garden-key-art.jpg" alt="Mystic Garden key art" width="616" height="346">
         <div class="project__body">
-          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Aug 2025 – Aug 2026</span></div>
-          <h3 class="project__title">Mystic Garden</h3>
-          <p class="project__text">Factorio meets Stardew Valley: a WolverineSoft game about growing magical plants through changing seasons. I built the Flowvine item network, the season system, hydration and harvest chance, plant spells, quest saving, and the Raphael Lotus and Frostberry plants.</p>
-          <div class="project__links"><a class="lnk" href="https://store.steampowered.com/app/4316230/Mystic_Garden/">Steam ↗</a><a class="lnk" href="blogs/mystic-garden-blog.html">Read the devlog →</a></div>
+          <div class="project__heading">
+            <h3 class="project__title">Mystic Garden</h3>
+            <span class="project__date">Aug 2025 – Aug 2026</span>
+          </div>
+          <p class="project__text">A WolverineSoft farming and automation game. I built Flowvine item routing, seasonal mechanics, and plant spells.</p>
+          <div class="project__footer">
+            <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span></div>
+            <div class="project__links"><a class="lnk" href="https://store.steampowered.com/app/4316230/Mystic_Garden/">Steam ↗</a><a class="lnk" href="devlog/dijkstra-plant-networks.html">Devlog →</a></div>
+          </div>
         </div>
       </article>
-      <article class="project card glass" data-filter-item="projects" data-tags="games">
-        <div class="project__art"><img src="images/thumbnails/file-not-found-key-art.png" alt="File Not Found key art"></div>
+      <article id="project-file-not-found" class="project card" data-filter-item="projects" data-tags="games">
+        <img class="project__art" src="images/thumbnails/file-not-found-key-art.png" alt="File Not Found key art" width="1165" height="654">
         <div class="project__body">
-          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Winter 2026 – present</span></div>
-          <h3 class="project__title">File Not Found</h3>
-          <p class="project__text">A WolverineSoft roguelike with generated floors built from authored chunks, data-driven upgrades, and boss encounters. Lead programmer on the Winter 2026 prototype and programming director for Fall 2026.</p>
-          <div class="project__links"><a class="lnk" href="https://github.com/teemcck/StudioW26RnD">GitHub ↗</a><a class="lnk" href="blogs/file-not-found-blog.html">Read the devlog →</a></div>
+          <div class="project__heading">
+            <h3 class="project__title">File Not Found</h3>
+            <span class="project__date">Winter 2026 – present</span>
+          </div>
+          <p class="project__text">I led programming on a WolverineSoft roguelike with generated floors, data-driven upgrades, and boss encounters.</p>
+          <div class="project__footer">
+            <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span></div>
+            <div class="project__links"><a class="lnk" href="https://github.com/teemcck/StudioW26RnD">GitHub ↗</a><a class="lnk" href="devlog/animating-the-void.html">Devlog →</a></div>
+          </div>
         </div>
       </article>
-      <article class="project card glass" data-filter-item="projects" data-tags="systems">
-        <div class="project__art"><img src="images/thumbnails/cachi-thumbnail.png" alt="Cachi cache simulator"></div>
+      <article id="project-cachi" class="project card" data-filter-item="projects" data-tags="systems">
+        <img class="project__art project__art--light" src="images/thumbnails/cachi-thumbnail.png" alt="Four-way set-associative cache diagram" width="1280" height="720">
         <div class="project__body">
-          <div class="pills"><span class="pill">C</span><span class="pill">Make</span><span class="pill">Valgrind</span><span class="pill">Oct – Nov 2026</span></div>
-          <h3 class="project__title">Cachi</h3>
-          <p class="project__text">A multi-level processor cache simulator that models configurable L1 and L2 hierarchies from memory-access traces: per-level capacity, block size, and associativity; LRU, FIFO, MRU, or random replacement; and hit, miss, eviction, and writeback statistics.</p>
-          <div class="project__links"><a class="lnk" href="https://github.com/teemcck/Cachi-Simulator">GitHub ↗</a><a class="lnk" href="blogs/cachi-blog.html">Read the devlog →</a></div>
+          <div class="project__heading">
+            <h3 class="project__title">Cachi</h3>
+            <span class="project__date">Oct – Nov 2026</span>
+          </div>
+          <p class="project__text">A configurable multi-level cache simulator that replays memory traces and reports hits, misses, evictions, and writebacks.</p>
+          <div class="project__footer">
+            <div class="pills"><span class="pill">C</span><span class="pill">Make</span><span class="pill">Valgrind</span></div>
+            <div class="project__links"><a class="lnk" href="https://github.com/teemcck/Cachi-Simulator">GitHub ↗</a><a class="lnk" href="devlog/mru-eviction.html">Devlog →</a></div>
+          </div>
         </div>
       </article>
-      <article class="project card glass" data-filter-item="projects" data-tags="systems">
-        <div class="project__art"><img src="images/thumbnails/huffman-tree.png" alt="Huffman tree diagram"></div>
+      <article id="project-huffman" class="project card" data-filter-item="projects" data-tags="systems">
+        <img class="project__art project__art--light" src="images/thumbnails/huffman-tree.png" alt="Huffman tree diagram" width="1280" height="720">
         <div class="project__body">
-          <div class="pills"><span class="pill">C</span><span class="pill">Make</span><span class="pill">Python</span><span class="pill">Sep – Oct 2026</span></div>
-          <h3 class="project__title">Canonical Huffman Compressor</h3>
-          <p class="project__text">A command-line program for compressing and decompressing files using canonical, length-limited Huffman coding, with a length-limiting heuristic based on miniz.</p>
-          <div class="project__links"><a class="lnk" href="https://github.com/teemcck/Canonical-Huffman-Coding">GitHub ↗</a><a class="lnk" href="blogs/huffman-blog.html">Read the devlog →</a></div>
+          <div class="project__heading">
+            <h3 class="project__title">Canonical Huffman Compressor</h3>
+            <span class="project__date">Sep – Oct 2026</span>
+          </div>
+          <p class="project__text">A command-line tool for compressing and decompressing files with length-limited Huffman coding.</p>
+          <div class="project__footer">
+            <div class="pills"><span class="pill">C</span><span class="pill">Make</span><span class="pill">Python</span></div>
+            <div class="project__links"><a class="lnk" href="https://github.com/teemcck/Canonical-Huffman-Coding">GitHub ↗</a><a class="lnk" href="devlog/huffman-length-limiting.html">Devlog →</a></div>
+          </div>
         </div>
       </article>
     </div>
   </section>
 
   <section id="jams" class="section" aria-labelledby="jams-title">
-    <p class="section__label">04 — GAME JAMS</p>
     <h2 id="jams-title" class="section__title">Game jams</h2>
     <p class="section__intro">Game jams are short team events where you make a game from scratch around a shared theme, like a hackathon for game development. I programmed these at jams, all in Unity and finished in under 48 hours.</p>
     <ul class="jams" role="list">
@@ -189,7 +197,6 @@
   <section id="devlog" class="section" aria-labelledby="devlog-title">
     <div class="projects__head">
       <div>
-        <p class="section__label">05 — DEVLOG</p>
         <h2 id="devlog-title" class="section__title">Devlog</h2>
         <p class="section__intro">Write-ups on how my projects work and what I learned building them.</p>
       </div>
@@ -199,149 +206,86 @@
         <button type="button" class="filter" data-filter="systems" aria-pressed="false">Systems</button>
       </div>
     </div>
-    <ul class="posts">
+    <ul class="posts" role="list">
       <li data-filter-item="posts" data-tags="games">
-        <a class="post-card card glass" href="devlog/dijkstra-plant-networks.html">
-          <p class="post-card__meta"><span class="cat-games">GAMES</span> / <time datetime="2025-12-22">Dec 22, 2025</time></p>
-          <h3 class="post-card__title">Dijkstra's algorithm… for plant networks?</h3>
-          <p class="post-card__summary">Routing items through Flowvine networks by transfer time</p>
-          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Mystic Garden</span><span class="pill">Algorithms</span></div>
-          <p class="post-card__more"><span>Devlog</span><span>Read →</span></p>
-        </a>
-      </li>
-      <li data-filter-item="posts" data-tags="games">
-        <a class="post-card card glass" href="devlog/walking-on-water.html">
-          <p class="post-card__meta"><span class="cat-games">GAMES</span> / <time datetime="2026-08-14">Aug 14, 2026</time></p>
-          <h3 class="post-card__title">Walking on water without breaking collision</h3>
-          <p class="post-card__summary">Opening water colliders only around the player</p>
-          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Mystic Garden</span></div>
-          <p class="post-card__more"><span>Devlog</span><span>Read →</span></p>
-        </a>
-      </li>
-      <li data-filter-item="posts" data-tags="games">
-        <a class="post-card card glass" href="devlog/end-of-game-sequence.html">
-          <p class="post-card__meta"><span class="cat-games">GAMES</span> / <time datetime="2026-07-28">Jul 28, 2026</time></p>
-          <h3 class="post-card__title">Implementing an End of Game Sequence</h3>
-          <p class="post-card__summary">The Raphael Lotus, the plant that ends the game</p>
-          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Mystic Garden</span></div>
-          <p class="post-card__more"><span>Devlog</span><span>Read →</span></p>
-        </a>
-      </li>
-      <li data-filter-item="posts" data-tags="games">
-        <a class="post-card card glass" href="devlog/seasons-as-an-event.html">
-          <p class="post-card__meta"><span class="cat-games">GAMES</span> / <time datetime="2026-07-15">Jul 15, 2026</time></p>
-          <h3 class="post-card__title">Implementing event-driven seasonal sprite changes</h3>
-          <p class="post-card__summary">Refactoring Mystic Garden's seasons into an event</p>
-          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">Mystic Garden</span><span class="pill">Refactoring</span></div>
-          <p class="post-card__more"><span>Devlog</span><span>Read →</span></p>
-        </a>
-      </li>
-      <li data-filter-item="posts" data-tags="games">
-        <a class="post-card card glass" href="devlog/hades-style-floors.html">
-          <p class="post-card__meta"><span class="cat-games">GAMES</span> / <time datetime="2026-03-05">Mar 5, 2026</time></p>
-          <h3 class="post-card__title">Hades-style floors from hand-built chunks</h3>
-          <p class="post-card__summary">Procedural floors stitched from authored rooms</p>
-          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">File Not Found</span><span class="pill">Procedural generation</span></div>
-          <p class="post-card__more"><span>Devlog</span><span>Read →</span></p>
-        </a>
-      </li>
-      <li data-filter-item="posts" data-tags="games">
-        <a class="post-card card glass" href="devlog/poisson-disk-alternatives.html">
-          <p class="post-card__meta"><span class="cat-games">GAMES</span> / <time datetime="2026-03-24">Mar 24, 2026</time></p>
-          <h3 class="post-card__title">Alternatives to Poisson Disk enemy distributing</h3>
-          <p class="post-card__summary">Why a Fisher–Yates shuffle replaced Poisson disk sampling</p>
-          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">File Not Found</span><span class="pill">Algorithms</span></div>
-          <p class="post-card__more"><span>Devlog</span><span>Read →</span></p>
-        </a>
-      </li>
-      <li data-filter-item="posts" data-tags="games">
-        <a class="post-card card glass" href="devlog/upgrades-as-data.html">
-          <p class="post-card__meta"><span class="cat-games">GAMES</span> / <time datetime="2026-08-26">Aug 26, 2026</time></p>
-          <h3 class="post-card__title">Representing upgrades as pure data</h3>
-          <p class="post-card__summary">Upgrade cards as two ScriptableObjects and reversible effects</p>
-          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">File Not Found</span><span class="pill">Architecture</span></div>
-          <p class="post-card__more"><span>Devlog</span><span>Read →</span></p>
-        </a>
-      </li>
-      <li data-filter-item="posts" data-tags="games">
-        <a class="post-card card glass" href="devlog/programmer-to-code-reviewer.html">
-          <p class="post-card__meta"><span class="cat-games">GAMES</span> / <time datetime="2026-12-15">Dec 15, 2026</time></p>
-          <h3 class="post-card__title">From writing code to reviewing it</h3>
-          <p class="post-card__summary">A first semester as programming director</p>
-          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span><span class="pill">File Not Found</span><span class="pill">Leadership</span></div>
-          <p class="post-card__more"><span>Devlog</span><span>Read →</span></p>
+        <a class="post-card" href="devlog/animating-the-void.html" aria-labelledby="post-title-animating-the-void">
+          <div class="post-card__copy">
+            <h3 class="post-card__title" id="post-title-animating-the-void">Polishing my Void Shader Effect</h3>
+            <p class="post-card__summary">How I anchored the void in world space, added waterlines and platform motion, and gave each world its own palette.</p>
+          </div>
+          <time class="post-card__date" datetime="2026-12-29">Dec 29, 2026</time>
         </a>
       </li>
       <li data-filter-item="posts" data-tags="systems">
-        <a class="post-card card glass" href="devlog/mru-eviction.html">
-          <p class="post-card__meta"><span class="cat-systems">SYSTEMS</span> / <time datetime="2026-10-27">Oct 27, 2026</time></p>
-          <h3 class="post-card__title">When evicting the line you just used is the right call</h3>
-          <p class="post-card__summary">Testing MRU against LRU on a loop just bigger than the cache</p>
-          <div class="pills"><span class="pill">C</span><span class="pill">Cachi</span><span class="pill">Computer architecture</span></div>
-          <p class="post-card__more"><span>Devlog</span><span>Read →</span></p>
+        <a class="post-card" href="devlog/mru-eviction.html" aria-labelledby="post-title-mru-eviction">
+          <div class="post-card__copy">
+            <h3 class="post-card__title" id="post-title-mru-eviction">Testing MRU on a cyclic cache workload</h3>
+            <p class="post-card__summary">A controlled simulation compares LRU, FIFO, MRU, and random replacement on a loop larger than the cache.</p>
+          </div>
+          <time class="post-card__date" datetime="2026-10-27">Oct 27, 2026</time>
         </a>
       </li>
       <li data-filter-item="posts" data-tags="systems">
-        <a class="post-card card glass" href="devlog/valgrind-traces.html">
-          <p class="post-card__meta"><span class="cat-systems">SYSTEMS</span> / <time datetime="2026-10-21">Oct 21, 2026</time></p>
-          <h3 class="post-card__title">Every C program is a test case</h3>
-          <p class="post-card__summary">Feeding Valgrind Lackey traces into a cache simulator</p>
-          <div class="pills"><span class="pill">C</span><span class="pill">Cachi</span><span class="pill">Valgrind</span></div>
-          <p class="post-card__more"><span>Devlog</span><span>Read →</span></p>
-        </a>
-      </li>
-      <li data-filter-item="posts" data-tags="systems">
-        <a class="post-card card glass" href="devlog/huffman-length-limiting.html">
-          <p class="post-card__meta"><span class="cat-systems">SYSTEMS</span> / <time datetime="2026-06-04">Jun 4, 2026</time></p>
-          <h3 class="post-card__title">Implementing Length-Limiting for Huffman Codes</h3>
-          <p class="post-card__summary">Capping Huffman codes at 15 bits with the miniz heuristic</p>
-          <div class="pills"><span class="pill">C</span><span class="pill">Compression</span></div>
-          <p class="post-card__more"><span>Devlog</span><span>Read →</span></p>
-        </a>
-      </li>
-      <li data-filter-item="posts" data-tags="systems">
-        <a class="post-card card glass" href="devlog/huffman-vs-gzip.html">
-          <p class="post-card__meta"><span class="cat-systems">SYSTEMS</span> / <time datetime="2026-06-25">Jun 25, 2026</time></p>
-          <h3 class="post-card__title">How close can plain Huffman get to gzip?</h3>
-          <p class="post-card__summary">Benchmarking a Huffman compressor on the Canterbury Corpus</p>
-          <div class="pills"><span class="pill">C</span><span class="pill">Compression</span><span class="pill">Benchmarks</span></div>
-          <p class="post-card__more"><span>Devlog</span><span>Read →</span></p>
+        <a class="post-card" href="devlog/valgrind-traces.html" aria-labelledby="post-title-valgrind-traces">
+          <div class="post-card__copy">
+            <h3 class="post-card__title" id="post-title-valgrind-traces">Replaying Valgrind memory traces in Cachi</h3>
+            <p class="post-card__summary">Parsing Lackey output, splitting accesses at block boundaries, and comparing three recorded workloads.</p>
+          </div>
+          <time class="post-card__date" datetime="2026-10-21">Oct 21, 2026</time>
         </a>
       </li>
       <li data-filter-item="posts" data-tags="games">
-        <a class="post-card card glass" href="blogs/file-not-found-blog.html">
-          <p class="post-card__meta"><span class="cat-games">GAMES</span> / <time datetime="2026-11-07">2026-11-07</time></p>
-          <h3 class="post-card__title">File Not Found</h3>
-          <p class="post-card__summary">An isometric 2D roguelike</p>
-          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span></div>
-          <p class="post-card__more"><span>Full write-up</span><span>Read →</span></p>
+        <a class="post-card" href="devlog/upgrades-as-data.html" aria-labelledby="post-title-upgrades-as-data">
+          <div class="post-card__copy">
+            <h3 class="post-card__title" id="post-title-upgrades-as-data">Scaling File Not Found’s upgrade system</h3>
+            <p class="post-card__summary">How I built the reward loop and made it possible for the team to add cards and new combat effects.</p>
+          </div>
+          <time class="post-card__date" datetime="2026-08-26">Aug 26, 2026</time>
         </a>
       </li>
       <li data-filter-item="posts" data-tags="games">
-        <a class="post-card card glass" href="blogs/mystic-garden-blog.html">
-          <p class="post-card__meta"><span class="cat-games">GAMES</span> / <time datetime="2026-11-07">2026-11-07</time></p>
-          <h3 class="post-card__title">Mystic Garden</h3>
-          <p class="post-card__summary">Factorio meets Stardew Valley</p>
-          <div class="pills"><span class="pill">Unity</span><span class="pill">C#</span></div>
-          <p class="post-card__more"><span>Full write-up</span><span>Read →</span></p>
+        <a class="post-card" href="devlog/walking-on-water.html" aria-labelledby="post-title-walking-on-water">
+          <div class="post-card__copy">
+            <h3 class="post-card__title" id="post-title-walking-on-water">Building Frostberry’s water-crossing effects</h3>
+            <p class="post-card__summary">How the Frostberry lets the player cross water and how the plant creates walkable ice around itself.</p>
+          </div>
+          <time class="post-card__date" datetime="2026-08-14">Aug 14, 2026</time>
+        </a>
+      </li>
+      <li data-filter-item="posts" data-tags="games">
+        <a class="post-card" href="devlog/end-of-game-sequence.html" aria-labelledby="post-title-end-of-game-sequence">
+          <div class="post-card__copy">
+            <h3 class="post-card__title" id="post-title-end-of-game-sequence">Implementing the Raphael Lotus ending</h3>
+            <p class="post-card__summary">Growth validation, a maturity-order fix, and the player interaction that opens the ending screen.</p>
+          </div>
+          <time class="post-card__date" datetime="2026-07-28">Jul 28, 2026</time>
         </a>
       </li>
       <li data-filter-item="posts" data-tags="systems">
-        <a class="post-card card glass" href="blogs/cachi-blog.html">
-          <p class="post-card__meta"><span class="cat-systems">SYSTEMS</span> / <time datetime="2026-11-07">2026-11-07</time></p>
-          <h3 class="post-card__title">Cachi</h3>
-          <p class="post-card__summary">A multi-level cache simulator</p>
-          <div class="pills"><span class="pill">C</span></div>
-          <p class="post-card__more"><span>Full write-up</span><span>Read →</span></p>
+        <a class="post-card" href="devlog/huffman-vs-gzip.html" aria-labelledby="post-title-huffman-vs-gzip">
+          <div class="post-card__copy">
+            <h3 class="post-card__title" id="post-title-huffman-vs-gzip">Benchmarking bytewise Huffman coding against gzip</h3>
+            <p class="post-card__summary">Comparing complete output sizes and a byte-entropy reference on the Canterbury Corpus.</p>
+          </div>
+          <time class="post-card__date" datetime="2026-06-25">Jun 25, 2026</time>
         </a>
       </li>
       <li data-filter-item="posts" data-tags="systems">
-        <a class="post-card card glass" href="blogs/huffman-blog.html">
-          <p class="post-card__meta"><span class="cat-systems">SYSTEMS</span> / <time datetime="2026-09-23">2026-09-23</time></p>
-          <h3 class="post-card__title">Writing a Canonical Huffman File Compressor</h3>
-          <p class="post-card__summary">A canonical, length-limited Huffman compressor</p>
-          <div class="pills"><span class="pill">C</span></div>
-          <p class="post-card__more"><span>Full write-up</span><span>Read →</span></p>
+        <a class="post-card" href="devlog/huffman-length-limiting.html" aria-labelledby="post-title-huffman-length-limiting">
+          <div class="post-card__copy">
+            <h3 class="post-card__title" id="post-title-huffman-length-limiting">Limiting canonical Huffman codes to 15 bits</h3>
+            <p class="post-card__summary">How a miniz-derived histogram repair enforces a code-length limit without changing the symbol count.</p>
+          </div>
+          <time class="post-card__date" datetime="2026-06-04">Jun 4, 2026</time>
+        </a>
+      </li>
+      <li data-filter-item="posts" data-tags="games">
+        <a class="post-card" href="devlog/dijkstra-plant-networks.html" aria-labelledby="post-title-dijkstra-plant-networks">
+          <div class="post-card__copy">
+            <h3 class="post-card__title" id="post-title-dijkstra-plant-networks">Routing items through Flowvine networks</h3>
+            <p class="post-card__summary">Finding connected vines, choosing outputs by travel time, and recovering interrupted transfers.</p>
+          </div>
+          <time class="post-card__date" datetime="2025-12-22">Dec 22, 2025</time>
         </a>
       </li>
     </ul>
@@ -349,7 +293,6 @@
 
   <section id="toolkit" class="section section--split" aria-labelledby="skills-title">
     <div class="section__side">
-      <p class="section__label">06 — TOOLKIT</p>
       <h2 id="skills-title" class="section__title">Toolkit</h2>
     </div>
     <dl class="section__body toolkit">
