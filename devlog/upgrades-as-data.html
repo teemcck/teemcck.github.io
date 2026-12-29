@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Scaling File Not Found’s upgrade system | Tristan McCaskill</title>
+    <meta name="description" content="How I built the reward loop and made it possible for the team to add cards and new combat effects.">
+    <link rel="icon" href="../favicon.svg?v=kanagawa" type="image/svg+xml">
+    <link rel="icon" href="../favicon.png?v=kanagawa" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=kanagawa">
+    <meta name="theme-color" content="#181616">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Tristan McCaskill">
+    <meta property="og:title" content="Scaling File Not Found’s upgrade system">
+    <meta property="og:description" content="How I built the reward loop and made it possible for the team to add cards and new combat effects.">
+    <meta property="og:url" content="https://teemcck.github.io/devlog/upgrades-as-data.html">
+    <meta property="og:image" content="https://teemcck.github.io/images/file-not-found/upgrade-reward-offer.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="article:published_time" content="2026-08-26">
+    <script>
+        // apply saved theme and effect settings before first paint (see js/settings.js)
+        (function () {
+            var p = {}; try { p = JSON.parse(localStorage.getItem("crt-fx") || "{}"); } catch (e) {}
+            var d = document.documentElement.dataset;
+            var t = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
+            d.theme = t;
+            d.scanlines = p.scanlines === false ? "off" : "on";
+            d.glow = p.glow ? "on" : "off";
+            d.pixel = p.pixel === false ? "off" : "on";
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&amp;family=VT323&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.css">
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"></script>
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-clike.min.js"></script>
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-csharp.min.js" onload="Prism.highlightAll()"></script>
+    <script defer="" src="../js/settings.js"></script>
+    <script defer="" src="../js/blog.js"></script>
+    <script defer="" src="../js/preview.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#content">skip to content</a>
+    <div class="screen">
+        <header class="bar">
+            <nav aria-label="Site">
+                <ul class="ws">
+                    <li><a href="../index.html#home">1:home</a></li>
+                    <li><a href="../index.html#projects">2:projects</a></li>
+                    <li><a href="../index.html#jams">3:jams</a></li>
+                    <li><a href="../index.html#skills">4:skills</a></li>
+                </ul>
+            </nav>
+            <span class="now">~/devlog/upgrade-system.md</span>
+            <button type="button" class="fx-toggle" id="fx-toggle" aria-expanded="false" aria-controls="fx-panel">[fx]</button>
+            <div class="fx-panel" id="fx-panel" hidden="">
+                <fieldset>
+                    <legend>theme</legend>
+                    <label><input type="radio" name="fx-theme" value="kanagawa"> kanagawa dragon</label>
+                    <label><input type="radio" name="fx-theme" value="catppuccin"> catppuccin mocha</label>
+                    <label><input type="radio" name="fx-theme" value="nord"> nord</label>
+                    <label><input type="radio" name="fx-theme" value="rosepine"> rosé pine</label>
+                    <label><input type="radio" name="fx-theme" value="oxblood"> oxblood</label>
+                    <label><input type="radio" name="fx-theme" value="solarized"> solarized light</label>
+                </fieldset>
+                <hr>
+                <p>display effects</p>
+                <label><input type="checkbox" data-fx="scanlines"> scanlines</label>
+                <label><input type="checkbox" data-fx="glow"> text glow</label>
+                <label><input type="checkbox" data-fx="pixel"> pixel font</label>
+            </div>
+        </header>
+
+        <div class="post-layout">
+            <main id="content" class="win article" tabindex="-1">
+                <div class="title" aria-hidden="true"><span>~/devlog/upgrade-system.md</span><span>less</span></div>
+                <div class="body tall">
+                    <h1 class="post-title">Scaling File Not Found’s upgrade system</h1>
+                    <p class="post-meta">by Tristan McCaskill · posted <time datetime="2026-08-26">Aug 26, 2026</time> · <a href="../index.html#home">all devlogs</a></p>
+                    <p class="post-meta"><span><strong>Project</strong> · <a href="../index.html#projects">File Not Found</a>, a roguelike by <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a></span> · <span><strong>Role</strong> · Lead programmer on the Winter 2026 prototype and programming director in Fall 2026</span></p>
+                    <div class="links"><span class="tag">unity</span><span class="tag">c#</span><span class="tag">architecture</span></div>
+                    <figure>
+      <img src="../images/file-not-found/upgrade-reward-offer.jpg" alt="An in-game upgrade offer showing Tesla Web, Hungry, and Bulwark with their point costs" width="1600" height="900">
+      <figcaption>A reward offer in the production build. The player can spend upgrade points on one of the three cards or skip the offer.</figcaption>
+    </figure>
+                    <p>I built the first upgrade system for the File Not Found prototype. Players needed to pick a card after clearing a floor, and the team needed a way to add cards as we introduced new weapons and combat mechanics.</p>
+                    <section aria-labelledby="offering-choices">
+      <h3 id="offering-choices">Building the reward loop</h3>
+      <p>I made the upgrade manager build an offer from the cards the player could take. It favors common cards, leaves out cards the player already owns at their limit, and offers each card at most once per reward. When the player picks a card, the manager records the acquisition and applies its effects. The manager keeps that record for the run and reapplies the effects when a later scene creates a replacement player.</p>
+    </section>
+                    <section aria-labelledby="two-assets">
+      <h3 id="two-assets">Giving the team a way to add cards</h3>
+      <p>I added a shared card list called the upgrade bank. Each entry links the card’s art and text to its effects and acquisition rules. Designers could assemble a card from effects the game already supported. Hungry, for example, combines an increase to max health with lifesteal. A weapon-specific card can also require that weapon to be in one of the player’s slots before the card appears in an offer.</p>
+      <figure>
+        <img src="../images/file-not-found/upgrade-effects-inspector.png" alt="Unity Inspector showing Hungry’s lifesteal effect and a separate stat change for five max health" width="722" height="587" loading="lazy">
+        <figcaption>Hungry’s effect list combines two entries. The plus button adds an entry, and the type picker determines which fields appear for it. <a href="../images/file-not-found/upgrade-effect-picker.png">View the type picker</a>.</figcaption>
+      </figure>
+    </section>
+                    <section aria-labelledby="effects">
+      <h3 id="effects">Making room for new mechanics</h3>
+      <p>As the card pool grew, the player’s upgrade script accumulated logic for individual cards. I moved that logic into separate behaviors and gave them standard ways to participate in combat. An upgrade could modify a damage calculation, react to a hit, or respond when an enemy died. The runtime activates the behaviors for the upgrades the player owns.</p>
+      <p>A teammate used that structure to add Tesla Web. A Bounce shot reports which enemies it hit when its chain finishes. Tesla Web uses that result to link those enemies, so damage to one is partly shared with the others.</p>
+      <figure>
+        <img src="../images/file-not-found/upgrade-tesla-web.jpg" alt="Tesla Web’s blue arcs link four enemies on a tiled platform" width="1600" height="900" loading="lazy">
+        <figcaption>Tesla Web links enemies hit by the same Bounce chain. This example was staged in Unity to show the links clearly.</figcaption>
+      </figure>
+      <p>The same reward flow could support a card assembled from existing effects or one that introduced a new mechanic. The team could add the card to the bank and have it work with the offer screen and the run’s upgrade tracking.</p>
+    </section>
+                    <p><a href="https://github.com/teemcck/StudioW26RnD">Prototype source on GitHub</a></p>
+                    <nav class="links" aria-label="More from File Not Found">
+      <a rel="prev" href="animating-the-void.html">← Previous · Polishing my Void Shader Effect</a>
+    </nav>
+                    <p class="dim">(END) · <a href="../index.html#home">cd ~</a></p>
+                </div>
+            </main>
+
+            <aside class="win toc" aria-label="Contents">
+                <div class="title" aria-hidden="true"><span>contents</span><span>toc</span></div>
+                <div class="body">
+                    <details open="">
+                        <summary>contents</summary>
+                        <ol id="toc-list"></ol>
+                    </details>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+
+</body></html>

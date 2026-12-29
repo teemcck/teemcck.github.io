@@ -7,7 +7,8 @@ My personal portfolio site, written in plain HTML, CSS, and JavaScript. It's sty
 ## Structure
 
 - `index.html`: hub page with the home, projects, jams, and skills tabs (keys 1-4 switch tabs)
-- `blogs/*-blog.html`: project devlogs
+- `devlog/*.html`: individual devlog posts
+- `blogs/*-blog.html`: redirects from the former project devlogs
 - `css/style.css`: every style on the site; the default theme (kanagawa dragon) is in `:root` and the others are `html[data-theme="..."]` blocks
 - `js/settings.js`: the [fx] menu (theme, scanlines, text glow, pixel font), saved in localStorage; also redraws the favicon in the current theme's colors
 - `js/hub.js`: tab switching on the hub page

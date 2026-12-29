@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Replaying Valgrind memory traces in Cachi | Tristan McCaskill</title>
+    <meta name="description" content="Parsing Lackey output, splitting accesses at block boundaries, and comparing three recorded workloads.">
+    <link rel="icon" href="../favicon.svg?v=kanagawa" type="image/svg+xml">
+    <link rel="icon" href="../favicon.png?v=kanagawa" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=kanagawa">
+    <meta name="theme-color" content="#181616">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Tristan McCaskill">
+    <meta property="og:title" content="Replaying Valgrind memory traces in Cachi">
+    <meta property="og:description" content="Parsing Lackey output, splitting accesses at block boundaries, and comparing three recorded workloads.">
+    <meta property="og:url" content="https://teemcck.github.io/devlog/valgrind-traces.html">
+    <meta property="og:image" content="https://teemcck.github.io/images/thumbnails/cachi-thumbnail.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="article:published_time" content="2026-10-21">
+    <script>
+        // apply saved theme and effect settings before first paint (see js/settings.js)
+        (function () {
+            var p = {}; try { p = JSON.parse(localStorage.getItem("crt-fx") || "{}"); } catch (e) {}
+            var d = document.documentElement.dataset;
+            var t = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
+            d.theme = t;
+            d.scanlines = p.scanlines === false ? "off" : "on";
+            d.glow = p.glow ? "on" : "off";
+            d.pixel = p.pixel === false ? "off" : "on";
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&amp;family=VT323&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.css">
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"></script>
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-clike.min.js"></script>
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-csharp.min.js" onload="Prism.highlightAll()"></script>
+    <script defer="" src="../js/settings.js"></script>
+    <script defer="" src="../js/blog.js"></script>
+    <script defer="" src="../js/preview.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#content">skip to content</a>
+    <div class="screen">
+        <header class="bar">
+            <nav aria-label="Site">
+                <ul class="ws">
+                    <li><a href="../index.html#home">1:home</a></li>
+                    <li><a href="../index.html#projects">2:projects</a></li>
+                    <li><a href="../index.html#jams">3:jams</a></li>
+                    <li><a href="../index.html#skills">4:skills</a></li>
+                </ul>
+            </nav>
+            <span class="now">~/devlog/valgrind-traces.md</span>
+            <button type="button" class="fx-toggle" id="fx-toggle" aria-expanded="false" aria-controls="fx-panel">[fx]</button>
+            <div class="fx-panel" id="fx-panel" hidden="">
+                <fieldset>
+                    <legend>theme</legend>
+                    <label><input type="radio" name="fx-theme" value="kanagawa"> kanagawa dragon</label>
+                    <label><input type="radio" name="fx-theme" value="catppuccin"> catppuccin mocha</label>
+                    <label><input type="radio" name="fx-theme" value="nord"> nord</label>
+                    <label><input type="radio" name="fx-theme" value="rosepine"> rosé pine</label>
+                    <label><input type="radio" name="fx-theme" value="oxblood"> oxblood</label>
+                    <label><input type="radio" name="fx-theme" value="solarized"> solarized light</label>
+                </fieldset>
+                <hr>
+                <p>display effects</p>
+                <label><input type="checkbox" data-fx="scanlines"> scanlines</label>
+                <label><input type="checkbox" data-fx="glow"> text glow</label>
+                <label><input type="checkbox" data-fx="pixel"> pixel font</label>
+            </div>
+        </header>
+
+        <div class="post-layout">
+            <main id="content" class="win article" tabindex="-1">
+                <div class="title" aria-hidden="true"><span>~/devlog/valgrind-traces.md</span><span>less</span></div>
+                <div class="body tall">
+                    <h1 class="post-title">Replaying Valgrind memory traces in Cachi</h1>
+                    <p class="post-meta">by Tristan McCaskill · posted <time datetime="2026-10-21">Oct 21, 2026</time> · <a href="../index.html#home">all devlogs</a></p>
+                    <p class="post-meta"><span><strong>Project</strong> · <a href="../index.html#projects">Cachi</a>, a simulator for multi-level processor caches</span></p>
+                    <div class="links"><span class="tag">c</span><span class="tag">valgrind</span></div>
+                    <figure><img src="../images/cachi/trace-pipeline-diagram.svg" alt="Diagram: a C benchmark program is run under Valgrind Lackey to produce a trace file of L, S, and M records, which the trace reader feeds into the cache hierarchy to produce stats for each level" width="1236" height="180"></figure>
+                    <aside class="summary" aria-label="Summary"><p class="tldr"><b>Summary</b> I added a trace reader for Valgrind Lackey and used its records to exercise a configurable three-level cache simulation.</p></aside>
+                    <section aria-labelledby="lackey">
+      <h3 id="lackey">Choosing a trace format</h3>
+      <p>I started with small memory traces that were easy to check by hand. To use compiled programs as workloads, I added a reader for Valgrind Lackey’s <code>--trace-mem=yes</code> output. A data record contains the operation, a hexadecimal address, and the access size in bytes. For example, <code>S 1ffeffffa8,8</code> is an eight-byte store.</p>
+    </section>
+                    <section aria-labelledby="operations">
+      <h3 id="operations">Preserving operation and size</h3>
+      <p>The reader sends loads as reads, stores as writes, and modifies as a read followed by a write. It skips instruction-fetch records because Cachi is modeling data accesses. Keeping the size in the callback matters. If an eight-byte load starts four bytes before a block boundary, it touches two cache lines even though Lackey prints one record. <a href="https://github.com/teemcck/Cachi-Simulator/blob/d678752/src/trace.c">Trace reader source</a>.</p>
+    </section>
+                    <section aria-labelledby="block-splitting">
+      <h3 id="block-splitting">Following misses and writebacks</h3>
+      <p>I updated the hierarchy to split each request at the receiving level’s block boundaries. Each resulting access checks a tag and may evict a dirty line. A dirty eviction sends a full-block write to the next level, and a miss fetches the requested block there as a read. Since levels can have different block sizes, the next cache splits incoming requests using its own geometry. Its access count therefore includes writebacks and may differ from the miss count immediately above it. <a href="https://github.com/teemcck/Cachi-Simulator/blob/d678752/src/hierarchy.c">Hierarchy source</a>.</p>
+    </section>
+                    <section aria-labelledby="benchmarks">
+      <h3 id="benchmarks">Running three recorded workloads</h3>
+      <p>I recorded sequential-array, recursive Fibonacci, and strided-array programs. The sequential benchmark uses a <code>volatile</code> array so the compiler retains the explicit reads and writes. I ran all three saved traces with the repository’s <a href="https://github.com/teemcck/Cachi-Simulator/blob/d678752/configs/example-multilevel.cfg">example-multilevel.cfg</a>, which uses 32 KiB, 256 KiB, and 8 MiB caches. Each percentage uses the accesses received by that level as its denominator.</p>
+      <pre tabindex="0" aria-label="Command to replay the saved array trace"><code>./cachi configs/example-multilevel.cfg benchmarks/traces/array-trace.txt</code></pre>
+
+      <table>
+        <caption>Hit rates on the recorded Lackey traces</caption>
+        <thead><tr><th scope="col">Trace</th><th scope="col">L1</th><th scope="col">L2</th><th scope="col">L3</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Sequential array</th><td>97.84%</td><td>73.10%</td><td>0.85%</td></tr>
+          <tr><th scope="row">Fibonacci</th><td>99.36%</td><td>34.16%</td><td>0.00%</td></tr>
+          <tr><th scope="row">Strided array</th><td>76.42%</td><td>30.75%</td><td>68.40%</td></tr>
+        </tbody>
+      </table>
+
+    </section>
+                    <section aria-labelledby="benchmark-results">
+      <h3 id="benchmark-results">Interpreting the lower levels</h3>
+      <p>The strided trace produced 296,688 L1 misses, compared with 5,496 for the sequential trace. The traces differ in length as well as access pattern, so the hit rates give a better comparison of the proportion served by L1. The same strided trace then hit on 68.40% of the requests that reached L3. Reading those counters together shows where locality was available in this hierarchy and why an L1 rate alone does not describe the workload.</p>
+    </section>
+                    <p><a href="https://github.com/teemcck/Cachi-Simulator">Project source on GitHub</a></p>
+                    <nav class="links" aria-label="More from Cachi">
+      <a rel="prev" href="mru-eviction.html">← Previous · Testing MRU on a cyclic cache workload</a>
+    </nav>
+                    <p class="dim">(END) · <a href="../index.html#home">cd ~</a></p>
+                </div>
+            </main>
+
+            <aside class="win toc" aria-label="Contents">
+                <div class="title" aria-hidden="true"><span>contents</span><span>toc</span></div>
+                <div class="body">
+                    <details open="">
+                        <summary>contents</summary>
+                        <ol id="toc-list"></ol>
+                    </details>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+
+</body></html>

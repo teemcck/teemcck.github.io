@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Polishing my Void Shader Effect | Tristan McCaskill</title>
+    <meta name="description" content="How I anchored the void in world space, added waterlines and platform motion, and gave each world its own palette.">
+    <link rel="icon" href="../favicon.svg?v=kanagawa" type="image/svg+xml">
+    <link rel="icon" href="../favicon.png?v=kanagawa" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=kanagawa">
+    <meta name="theme-color" content="#181616">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Tristan McCaskill">
+    <meta property="og:title" content="Polishing my Void Shader Effect">
+    <meta property="og:description" content="How I anchored the void in world space, added waterlines and platform motion, and gave each world its own palette.">
+    <meta property="og:url" content="https://teemcck.github.io/devlog/animating-the-void.html">
+    <meta property="og:image" content="https://teemcck.github.io/images/file-not-found/void-comparison.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="article:published_time" content="2026-12-29">
+    <script>
+        // apply saved theme and effect settings before first paint (see js/settings.js)
+        (function () {
+            var p = {}; try { p = JSON.parse(localStorage.getItem("crt-fx") || "{}"); } catch (e) {}
+            var d = document.documentElement.dataset;
+            var t = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
+            d.theme = t;
+            d.scanlines = p.scanlines === false ? "off" : "on";
+            d.glow = p.glow ? "on" : "off";
+            d.pixel = p.pixel === false ? "off" : "on";
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&amp;family=VT323&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.css">
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"></script>
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-clike.min.js"></script>
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-csharp.min.js" onload="Prism.highlightAll()"></script>
+    <script defer="" src="../js/settings.js"></script>
+    <script defer="" src="../js/blog.js"></script>
+    <script defer="" src="../js/preview.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#content">skip to content</a>
+    <div class="screen">
+        <header class="bar">
+            <nav aria-label="Site">
+                <ul class="ws">
+                    <li><a href="../index.html#home">1:home</a></li>
+                    <li><a href="../index.html#projects">2:projects</a></li>
+                    <li><a href="../index.html#jams">3:jams</a></li>
+                    <li><a href="../index.html#skills">4:skills</a></li>
+                </ul>
+            </nav>
+            <span class="now">~/devlog/void-shader.md</span>
+            <button type="button" class="fx-toggle" id="fx-toggle" aria-expanded="false" aria-controls="fx-panel">[fx]</button>
+            <div class="fx-panel" id="fx-panel" hidden="">
+                <fieldset>
+                    <legend>theme</legend>
+                    <label><input type="radio" name="fx-theme" value="kanagawa"> kanagawa dragon</label>
+                    <label><input type="radio" name="fx-theme" value="catppuccin"> catppuccin mocha</label>
+                    <label><input type="radio" name="fx-theme" value="nord"> nord</label>
+                    <label><input type="radio" name="fx-theme" value="rosepine"> rosé pine</label>
+                    <label><input type="radio" name="fx-theme" value="oxblood"> oxblood</label>
+                    <label><input type="radio" name="fx-theme" value="solarized"> solarized light</label>
+                </fieldset>
+                <hr>
+                <p>display effects</p>
+                <label><input type="checkbox" data-fx="scanlines"> scanlines</label>
+                <label><input type="checkbox" data-fx="glow"> text glow</label>
+                <label><input type="checkbox" data-fx="pixel"> pixel font</label>
+            </div>
+        </header>
+
+        <div class="post-layout">
+            <main id="content" class="win article" tabindex="-1">
+                <div class="title" aria-hidden="true"><span>~/devlog/void-shader.md</span><span>less</span></div>
+                <div class="body tall">
+                    <h1 class="post-title">Polishing my Void Shader Effect</h1>
+                    <p class="post-meta">by Tristan McCaskill · posted <time datetime="2026-12-29">Dec 29, 2026</time> · <a href="../index.html#home">all devlogs</a></p>
+                    <p class="post-meta"><span><strong>Project</strong> · <a href="../index.html#projects">File Not Found</a>, a roguelike by <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a></span> · <span><strong>Role</strong> · Programming director, Fall 2026</span></p>
+                    <div class="links"><span class="tag">unity</span><span class="tag">shaders</span></div>
+                    <figure>
+      <img src="../images/file-not-found/void-comparison.jpg" alt="Before and after views side by side. On the left, the platform stands above a dark purple backdrop. On the right, the same platform is partly submerged in a pale blue void." width="1500" height="422">
+      <figcaption><strong>Before</strong> on the left and <strong>after</strong> on the right. I recreated the original screen-space backdrop in the current build with the waterline and bobbing off.</figcaption>
+    </figure>
+                    <p>I built the original void effect for File Not Found in Unity’s Shader Graph. I wanted to iterate on it during the polish pass so the platforms looked partly submerged and the void stayed in place as the camera followed the player.</p>
+                    <section aria-labelledby="world-space">
+      <h3 id="world-space">Anchoring the void to the world</h3>
+      <p>The original void was drawn as a screen-space background. Its pattern stayed in the same place on the screen as the camera moved past the floor. I moved the backdrop onto a surface in the scene and made its shader sample the pattern using world coordinates. The surface still adjusts to cover the camera view as it moves and zooms. Sampling in world space keeps the pattern aligned with the room.</p>
+    </section>
+                    <section aria-labelledby="waterline">
+      <h3 id="waterline">Adding a waterline and platform bob</h3>
+      <p>I used a mask on the tile art to identify the sides of a platform. The tilemap tells the shader which sides border open void. The shader draws a thin waterline along those edges and fades the lower part of the tile face into the surface.</p>
+      <p>The waterline and bubbles follow a slow tide. The platforms bob on the same rhythm with a smaller motion. I applied the bob in the shader so it moves the artwork independently of the collision geometry.</p>
+      <figure>
+        <video controls="" muted="" playsinline="" preload="metadata" width="1280" height="720" poster="../images/file-not-found/void-motion-poster.jpg" aria-label="Camera pans along an Upper Strata platform while the void and waterline move around its edge">
+          <source src="../videos/file-not-found-void-motion.mp4" type="video/mp4">
+        </video>
+        <figcaption>A close-up camera pan in Upper Strata shows how the pattern stays in place and how the platform and waterline move together.</figcaption>
+      </figure>
+    </section>
+                    <section aria-labelledby="world-palettes">
+      <h3 id="world-palettes">Coloring the void per world</h3>
+      <p>I put the background, ripple, and waterline colors in each world’s configuration. The floor generator gives the backdrop and the platform edges the same palette. Rooms can also supply their own colors. The upgrade room uses that override when the player arrives.</p>
+      <figure>
+        <img src="../images/file-not-found/void-palette-comparison.jpg" width="1500" height="422" loading="lazy" alt="The same room layout with Lower Strata’s olive void on the left and Lockdown’s dark red void on the right.">
+        <figcaption>Lower Strata on the left and Lockdown on the right. The same room layout shows how each palette carries through to the waterline.</figcaption>
+      </figure>
+      <p>The backdrop and waterline now share one palette wherever the surface is used. I can tune how a world looks through its configuration and reuse the same rendering across its floors and boss arenas.</p>
+    </section>
+                    <nav class="links" aria-label="More from File Not Found">
+      <a rel="next" href="upgrades-as-data.html">Next · Scaling File Not Found’s upgrade system →</a>
+    </nav>
+                    <p class="dim">(END) · <a href="../index.html#home">cd ~</a></p>
+                </div>
+            </main>
+
+            <aside class="win toc" aria-label="Contents">
+                <div class="title" aria-hidden="true"><span>contents</span><span>toc</span></div>
+                <div class="body">
+                    <details open="">
+                        <summary>contents</summary>
+                        <ol id="toc-list"></ol>
+                    </details>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+
+</body></html>

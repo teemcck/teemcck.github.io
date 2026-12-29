@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Limiting canonical Huffman codes to 15 bits | Tristan McCaskill</title>
+    <meta name="description" content="How a miniz-derived histogram repair enforces a code-length limit without changing the symbol count.">
+    <link rel="icon" href="../favicon.svg?v=kanagawa" type="image/svg+xml">
+    <link rel="icon" href="../favicon.png?v=kanagawa" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=kanagawa">
+    <meta name="theme-color" content="#181616">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Tristan McCaskill">
+    <meta property="og:title" content="Limiting canonical Huffman codes to 15 bits">
+    <meta property="og:description" content="How a miniz-derived histogram repair enforces a code-length limit without changing the symbol count.">
+    <meta property="og:url" content="https://teemcck.github.io/devlog/huffman-length-limiting.html">
+    <meta property="og:image" content="https://teemcck.github.io/images/thumbnails/huffman-tree.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="article:published_time" content="2026-06-04">
+    <script>
+        // apply saved theme and effect settings before first paint (see js/settings.js)
+        (function () {
+            var p = {}; try { p = JSON.parse(localStorage.getItem("crt-fx") || "{}"); } catch (e) {}
+            var d = document.documentElement.dataset;
+            var t = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
+            d.theme = t;
+            d.scanlines = p.scanlines === false ? "off" : "on";
+            d.glow = p.glow ? "on" : "off";
+            d.pixel = p.pixel === false ? "off" : "on";
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&amp;family=VT323&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.css">
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"></script>
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-clike.min.js"></script>
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-csharp.min.js" onload="Prism.highlightAll()"></script>
+    <script defer="" src="../js/settings.js"></script>
+    <script defer="" src="../js/blog.js"></script>
+    <script defer="" src="../js/preview.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#content">skip to content</a>
+    <div class="screen">
+        <header class="bar">
+            <nav aria-label="Site">
+                <ul class="ws">
+                    <li><a href="../index.html#home">1:home</a></li>
+                    <li><a href="../index.html#projects">2:projects</a></li>
+                    <li><a href="../index.html#jams">3:jams</a></li>
+                    <li><a href="../index.html#skills">4:skills</a></li>
+                </ul>
+            </nav>
+            <span class="now">~/devlog/huffman-lengths.md</span>
+            <button type="button" class="fx-toggle" id="fx-toggle" aria-expanded="false" aria-controls="fx-panel">[fx]</button>
+            <div class="fx-panel" id="fx-panel" hidden="">
+                <fieldset>
+                    <legend>theme</legend>
+                    <label><input type="radio" name="fx-theme" value="kanagawa"> kanagawa dragon</label>
+                    <label><input type="radio" name="fx-theme" value="catppuccin"> catppuccin mocha</label>
+                    <label><input type="radio" name="fx-theme" value="nord"> nord</label>
+                    <label><input type="radio" name="fx-theme" value="rosepine"> rosé pine</label>
+                    <label><input type="radio" name="fx-theme" value="oxblood"> oxblood</label>
+                    <label><input type="radio" name="fx-theme" value="solarized"> solarized light</label>
+                </fieldset>
+                <hr>
+                <p>display effects</p>
+                <label><input type="checkbox" data-fx="scanlines"> scanlines</label>
+                <label><input type="checkbox" data-fx="glow"> text glow</label>
+                <label><input type="checkbox" data-fx="pixel"> pixel font</label>
+            </div>
+        </header>
+
+        <div class="post-layout">
+            <main id="content" class="win article" tabindex="-1">
+                <div class="title" aria-hidden="true"><span>~/devlog/huffman-lengths.md</span><span>less</span></div>
+                <div class="body tall">
+                    <h1 class="post-title">Limiting canonical Huffman codes to 15 bits</h1>
+                    <p class="post-meta">by Tristan McCaskill · posted <time datetime="2026-06-04">Jun 4, 2026</time> · <a href="../index.html#home">all devlogs</a></p>
+                    <p class="post-meta"><span><strong>Project</strong> · <a href="../index.html#projects">Canonical Huffman Compressor</a>, a command-line tool for lossless file compression</span></p>
+                    <div class="links"><span class="tag">c</span><span class="tag">compression</span></div>
+                    <figure><img src="../images/huffman/abracadabra-tree.svg" alt="Huffman tree for the word ABRACADABRA"></figure>
+                    <aside class="summary" aria-label="Summary"><p class="tldr"><b>Summary</b> I added a length-limiting pass between building the Huffman tree and assigning the canonical codes.</p></aside>
+                    <section aria-labelledby="why-limit">
+      <h3 id="why-limit">The constraint introduced by the file format</h3>
+      <p>The compressor first builds a Huffman tree from byte frequencies and uses leaf depths as code lengths. A sufficiently skewed distribution can produce a code longer than the format’s 15-bit limit. I added a limiting pass so the canonical codebook fits the encoder’s representation. The challenge was to preserve a valid prefix code after changing the lengths.</p>
+    </section>
+                    <section aria-labelledby="heuristic">
+      <h3 id="heuristic">Working with a length histogram</h3>
+      <p>I used a repair heuristic derived from miniz. It starts with a histogram in which bucket <var>L</var> counts codes of length <var>L</var>. If every code is already within the limit, the function keeps the original lengths. Otherwise, it moves all longer lengths to bucket 15. Shorter codes consume more of the available prefix space, so this first pass can leave the histogram oversubscribed.</p>
+    </section>
+                    <section aria-labelledby="three-passes">
+      <h3 id="three-passes">Repairing the histogram, then reassigning lengths</h3>
+      <p>I compute the Kraft sum in integer units of a 15-bit slot. One code of length <var>L</var> occupies 2<sup>15 − <var>L</var></sup> slots, and all codes together must fit in 32,768 slots. While the histogram exceeds that limit, the function removes one entry from bucket 15. It also takes one entry from the longest nonempty shorter bucket and replaces it with two entries one bit longer. Those two entries occupy the same space as the shorter one they replace. The overall step keeps the symbol count fixed while releasing one slot.</p>
+      <p>Once the histogram fits, I order the observed bytes by decreasing frequency and assign its shortest lengths first. Canonical code assignment then uses length and byte value to produce a deterministic bit pattern for each symbol. <a href="https://github.com/teemcck/Canonical-Huffman-Coding/blob/b12f765/src/canonical.c">Canonical code and length-limiting source</a>.</p>
+    </section>
+                    <section aria-labelledby="tradeoff">
+      <h3 id="tradeoff">Testing validity separately from compression</h3>
+      <p>Package-merge can optimize code lengths subject to a maximum. The histogram heuristic gives up that guarantee for a smaller implementation. For this format the properties I needed to verify were that all observed bytes kept a code, the lengths fit, and the rebuilt codebook still round-tripped the input. Compression ratio is a separate measurement.</p>
+    </section>
+                    <p><a href="https://github.com/teemcck/Canonical-Huffman-Coding">Project source on GitHub</a></p>
+                    <nav class="links" aria-label="More from Canonical Huffman Compressor">
+      <a rel="next" href="huffman-vs-gzip.html">Next · Benchmarking bytewise Huffman coding against gzip →</a>
+    </nav>
+                    <p class="dim">(END) · <a href="../index.html#home">cd ~</a></p>
+                </div>
+            </main>
+
+            <aside class="win toc" aria-label="Contents">
+                <div class="title" aria-hidden="true"><span>contents</span><span>toc</span></div>
+                <div class="body">
+                    <details open="">
+                        <summary>contents</summary>
+                        <ol id="toc-list"></ol>
+                    </details>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+
+</body></html>

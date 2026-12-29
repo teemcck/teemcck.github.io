@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Benchmarking bytewise Huffman coding against gzip | Tristan McCaskill</title>
+    <meta name="description" content="Comparing complete output sizes and a byte-entropy reference on the Canterbury Corpus.">
+    <link rel="icon" href="../favicon.svg?v=kanagawa" type="image/svg+xml">
+    <link rel="icon" href="../favicon.png?v=kanagawa" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=kanagawa">
+    <meta name="theme-color" content="#181616">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Tristan McCaskill">
+    <meta property="og:title" content="Benchmarking bytewise Huffman coding against gzip">
+    <meta property="og:description" content="Comparing complete output sizes and a byte-entropy reference on the Canterbury Corpus.">
+    <meta property="og:url" content="https://teemcck.github.io/devlog/huffman-vs-gzip.html">
+    <meta property="og:image" content="https://teemcck.github.io/images/thumbnails/huffman-tree.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="article:published_time" content="2026-06-25">
+    <script>
+        // apply saved theme and effect settings before first paint (see js/settings.js)
+        (function () {
+            var p = {}; try { p = JSON.parse(localStorage.getItem("crt-fx") || "{}"); } catch (e) {}
+            var d = document.documentElement.dataset;
+            var t = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
+            d.theme = t;
+            d.scanlines = p.scanlines === false ? "off" : "on";
+            d.glow = p.glow ? "on" : "off";
+            d.pixel = p.pixel === false ? "off" : "on";
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&amp;family=VT323&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.css">
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"></script>
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-clike.min.js"></script>
+    <script defer="" src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-csharp.min.js" onload="Prism.highlightAll()"></script>
+    <script defer="" src="../js/settings.js"></script>
+    <script defer="" src="../js/blog.js"></script>
+    <script defer="" src="../js/preview.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#content">skip to content</a>
+    <div class="screen">
+        <header class="bar">
+            <nav aria-label="Site">
+                <ul class="ws">
+                    <li><a href="../index.html#home">1:home</a></li>
+                    <li><a href="../index.html#projects">2:projects</a></li>
+                    <li><a href="../index.html#jams">3:jams</a></li>
+                    <li><a href="../index.html#skills">4:skills</a></li>
+                </ul>
+            </nav>
+            <span class="now">~/devlog/huffman-vs-gzip.md</span>
+            <button type="button" class="fx-toggle" id="fx-toggle" aria-expanded="false" aria-controls="fx-panel">[fx]</button>
+            <div class="fx-panel" id="fx-panel" hidden="">
+                <fieldset>
+                    <legend>theme</legend>
+                    <label><input type="radio" name="fx-theme" value="kanagawa"> kanagawa dragon</label>
+                    <label><input type="radio" name="fx-theme" value="catppuccin"> catppuccin mocha</label>
+                    <label><input type="radio" name="fx-theme" value="nord"> nord</label>
+                    <label><input type="radio" name="fx-theme" value="rosepine"> rosé pine</label>
+                    <label><input type="radio" name="fx-theme" value="oxblood"> oxblood</label>
+                    <label><input type="radio" name="fx-theme" value="solarized"> solarized light</label>
+                </fieldset>
+                <hr>
+                <p>display effects</p>
+                <label><input type="checkbox" data-fx="scanlines"> scanlines</label>
+                <label><input type="checkbox" data-fx="glow"> text glow</label>
+                <label><input type="checkbox" data-fx="pixel"> pixel font</label>
+            </div>
+        </header>
+
+        <div class="post-layout">
+            <main id="content" class="win article" tabindex="-1">
+                <div class="title" aria-hidden="true"><span>~/devlog/huffman-vs-gzip.md</span><span>less</span></div>
+                <div class="body tall">
+                    <h1 class="post-title">Benchmarking bytewise Huffman coding against gzip</h1>
+                    <p class="post-meta">by Tristan McCaskill · posted <time datetime="2026-06-25">Jun 25, 2026</time> · <a href="../index.html#home">all devlogs</a></p>
+                    <p class="post-meta"><span><strong>Project</strong> · <a href="../index.html#projects">Canonical Huffman Compressor</a>, a command-line tool for lossless file compression</span></p>
+                    <div class="links"><span class="tag">c</span><span class="tag">compression</span><span class="tag">benchmarks</span></div>
+                    <figure><img src="../images/huffman/compression-diagnostics.svg" alt="Bar chart comparing per-file compression ratios for the project Huffman encoder, gzip DEFLATE, and an entropy estimate with header"></figure>
+                    <aside class="summary" aria-label="Summary"><p class="tldr"><b>Summary</b> On the 11-file Canterbury Corpus, the compressor’s complete output was 46.8% of input size. With gzip -9 it was 26.0%.</p></aside>
+                    <section aria-labelledby="what-huffman-does">
+      <h3 id="what-huffman-does">Defining what the compressor can use</h3>
+      <p>My compressor assigns a variable-length code to each byte according to its frequency in the input. A frequent byte can take fewer bits than a rare byte. For example, the letters of <code>ABRACADABRA</code> take 23 bits with the illustrated Huffman tree, compared with 33 bits with a fixed three-bit code over the same five-letter alphabet. That comparison covers the payload alone.</p>
+      <figure>
+        <img src="../images/huffman/abracadabra-tree.svg" alt="Binary code tree. Code 0 is assigned to A. Code 1 branches into 10 and 11, which branch into 100, 101, 110, and 111." width="560" height="270" loading="lazy">
+        <figcaption>A prefix tree for ABRACADABRA. The code lengths depend on how often each letter appears.</figcaption>
+      </figure>
+    </section>
+                    <section aria-labelledby="the-header">
+      <h3 id="the-header">Including the cost of the codebook</h3>
+      <p>The format stores a length for each possible byte and a four-byte original size, for a fixed 260-byte header. The decoder reconstructs canonical codes from the lengths in byte order. Including the header matters on small files because it can outweigh the space saved by the payload.</p>
+    </section>
+                    <section aria-labelledby="setup">
+      <h3 id="setup">Setting up the comparison</h3>
+      <p>I compressed the 11 Canterbury Corpus files with the project encoder and <code>gzip -9</code>. Each bar reports the full output size divided by the input size. The entropy reference uses the empirical byte frequencies to estimate a lower bound for coding individual bytes, then adds the same 260-byte header. That reference helps separate the cost of whole-bit codes from the limits of modeling bytes independently. <a href="https://corpus.canterbury.ac.nz/descriptions/">Canterbury Corpus file descriptions</a>.</p>
+    </section>
+                    <section aria-labelledby="results">
+      <h3 id="results">Reading the results</h3>
+      <p>Over all 11 files, the project output totaled 46.8% of the original bytes, compared with 26.0% for gzip. The ratios use the sum of output sizes divided by the sum of input sizes. One outlier was <code>ptt5</code>: byte zero accounts for about 87% of the input, but it still needs a one-bit code in this file. An entropy bound can account for fractional bits per symbol on average, so the heavily skewed input exposes a larger gap to that reference.</p>
+    </section>
+                    <section aria-labelledby="why-gzip-wins">
+      <h3 id="why-gzip-wins">Why the format choice mattered</h3>
+      <p>DEFLATE can encode repeated sequences as a reference to earlier data and then Huffman-code the resulting symbols and references. My encoder only sees byte counts, so rearranging the same bytes would leave its payload size unchanged. The benchmark gave me a way to identify a limit of the model itself. Improving the codebook alone would leave repeated sequences unrepresented.</p>
+    </section>
+                    <p><a href="https://github.com/teemcck/Canonical-Huffman-Coding">Project source on GitHub</a></p>
+                    <nav class="links" aria-label="More from Canonical Huffman Compressor">
+      <a rel="prev" href="huffman-length-limiting.html">← Previous · Limiting canonical Huffman codes to 15 bits</a>
+    </nav>
+                    <p class="dim">(END) · <a href="../index.html#home">cd ~</a></p>
+                </div>
+            </main>
+
+            <aside class="win toc" aria-label="Contents">
+                <div class="title" aria-hidden="true"><span>contents</span><span>toc</span></div>
+                <div class="body">
+                    <details open="">
+                        <summary>contents</summary>
+                        <ol id="toc-list"></ol>
+                    </details>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+
+</body></html>
