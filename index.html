@@ -21,7 +21,7 @@
         (function () {
             var p = {}; try { p = JSON.parse(localStorage.getItem("crt-fx") || "{}"); } catch (e) {}
             var d = document.documentElement.dataset;
-            var t = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
+            var t = ["kanagawa", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
             d.theme = t;
             d.scanlines = p.scanlines === false ? "off" : "on";
             d.glow = p.glow ? "on" : "off";
@@ -48,16 +48,15 @@
                     <li><a href="#projects" data-ws="projects">2:projects</a></li>
                     <li><a href="#jams" data-ws="jams">3:jams</a></li>
                     <li><a href="#skills" data-ws="skills">4:skills</a></li>
+                    <li><a href="#devlog" data-ws="devlog">5:devlog</a></li>
                 </ul>
             </nav>
-            <a class="now" href="#projects" data-goto="gameboy-emulator">♪ now: game boy emulator (rust)</a>
+            <a class="now" href="#home" data-goto="now-title">♪ now: game boy emulator (rust)</a>
             <button type="button" class="fx-toggle" id="fx-toggle" aria-expanded="false" aria-controls="fx-panel">[fx]</button>
             <div class="fx-panel" id="fx-panel" hidden>
                 <fieldset>
                     <legend>theme</legend>
                     <label><input type="radio" name="fx-theme" value="kanagawa"> kanagawa dragon</label>
-                    <label><input type="radio" name="fx-theme" value="catppuccin"> catppuccin mocha</label>
-                    <label><input type="radio" name="fx-theme" value="nord"> nord</label>
                     <label><input type="radio" name="fx-theme" value="rosepine"> rosé pine</label>
                     <label><input type="radio" name="fx-theme" value="oxblood"> oxblood</label>
                     <label><input type="radio" name="fx-theme" value="solarized"> solarized light</label>
@@ -101,49 +100,28 @@
                     </div>
                 </section>
 
-                <div class="stack">
-                    <section class="win" aria-labelledby="devlog-title">
-                        <div class="title" aria-hidden="true"><span>~/devlog</span><span>ls -t</span></div>
-                        <div class="body">
-                            <h2 id="devlog-title" class="visually-hidden">Devlog</h2>
-                            <div class="prompt" aria-hidden="true"><b>tristan@debian</b>:~$ ls -t ~/devlog</div>
-                            <ul class="log">
-                                <li><time datetime="2026-12-29">2026-12-29</time><a href="devlog/animating-the-void.html" aria-label="Polishing my Void Shader Effect">void-shader.md</a><span>Polishing my Void Shader Effect</span></li>
-                                <li><time datetime="2026-10-27">2026-10-27</time><a href="devlog/mru-eviction.html" aria-label="Testing MRU on a cyclic cache workload">mru-eviction.md</a><span>Testing MRU on a cyclic cache workload</span></li>
-                                <li><time datetime="2026-10-21">2026-10-21</time><a href="devlog/valgrind-traces.html" aria-label="Replaying Valgrind memory traces in Cachi">valgrind-traces.md</a><span>Replaying Valgrind memory traces in Cachi</span></li>
-                                <li><time datetime="2026-08-26">2026-08-26</time><a href="devlog/upgrades-as-data.html" aria-label="Scaling File Not Found’s upgrade system">upgrade-system.md</a><span>Scaling File Not Found’s upgrade system</span></li>
-                                <li><time datetime="2026-08-14">2026-08-14</time><a href="devlog/walking-on-water.html" aria-label="Building Frostberry’s water-crossing effects">frostberry.md</a><span>Building Frostberry’s water-crossing effects</span></li>
-                                <li><time datetime="2026-07-28">2026-07-28</time><a href="devlog/end-of-game-sequence.html" aria-label="Implementing the Raphael Lotus ending">raphael-lotus.md</a><span>Implementing the Raphael Lotus ending</span></li>
-                                <li><time datetime="2026-06-25">2026-06-25</time><a href="devlog/huffman-vs-gzip.html" aria-label="Benchmarking bytewise Huffman coding against gzip">huffman-vs-gzip.md</a><span>Benchmarking bytewise Huffman coding against gzip</span></li>
-                                <li><time datetime="2026-06-04">2026-06-04</time><a href="devlog/huffman-length-limiting.html" aria-label="Limiting canonical Huffman codes to 15 bits">huffman-lengths.md</a><span>Limiting canonical Huffman codes to 15 bits</span></li>
-                                <li><time datetime="2025-12-22">2025-12-22</time><a href="devlog/dijkstra-plant-networks.html" aria-label="Routing items through Flowvine networks">flowvine-networks.md</a><span>Routing items through Flowvine networks</span></li>
-                            </ul>
-                        </div>
-                    </section>
-
-                    <section class="win" aria-labelledby="now-title">
-                        <div class="title" aria-hidden="true"><span>~/now.txt</span><span>cat</span></div>
-                        <div class="body" tabindex="0" aria-label="Current pursuits and future interests">
-                            <h2 id="now-title">Current Pursuits</h2>
-                            <p>My academic interests shift quite a bit. Right now, most of my free time goes into building a
-                                Game Boy emulator in Rust. The idea grew out of the toolchain I built for EECS 370, Intro to
-                                Computer Organization: an assembler, linker, and simulator for
-                                <a href="https://eecs370.github.io/project_1_spec/#2-lc-2k-instruction-set-architecture" target="_blank" rel="noopener noreferrer">LC2K</a>,
-                                a mock (albeit Turing complete) instruction set designed by EECS 370 staff to make learning
-                                assembly easier.</p>
-                            <p>After that class, I wanted to go further than LC2K and emulate real hardware. The Game Boy felt
-                                like the right next step: a small, well-documented machine with plenty of real games to test
-                                against.</p>
-                            <h2>Future Interests</h2>
-                            <p>Apart from computer architecture, microarchitecture, compilers, etc., I would like to get more
-                                involved in theoretical computer science. I am interested in learning more about formal methods,
-                                computability, and logic. Lately, I've also been drawn to security and cryptography, and I'd
-                                like to explore those further. I am actively seeking research/learning opportunities to both
-                                deepen my understanding of these areas and elevate my surface-level intrigue to be something
-                                more involved.</p>
-                        </div>
-                    </section>
-                </div>
+                <section class="win" aria-labelledby="now-title">
+                    <div class="title" aria-hidden="true"><span>~/now.txt</span><span>cat</span></div>
+                    <div class="body" tabindex="0" aria-label="Current pursuits and future interests">
+                        <h2 id="now-title">Current Pursuits</h2>
+                        <p>My academic interests shift quite a bit. Right now, most of my free time goes into building a
+                            Game Boy emulator in Rust. The idea grew out of the toolchain I built for EECS 370, Intro to
+                            Computer Organization: an assembler, linker, and simulator for
+                            <a href="https://eecs370.github.io/project_1_spec/#2-lc-2k-instruction-set-architecture" target="_blank" rel="noopener noreferrer">LC2K</a>,
+                            a mock (albeit Turing complete) instruction set designed by EECS 370 staff to make learning
+                            assembly easier.</p>
+                        <p>After that class, I wanted to go further than LC2K and emulate real hardware. The Game Boy felt
+                            like the right next step: a small, well-documented machine with plenty of real games to test
+                            against.</p>
+                        <h2>Future Interests</h2>
+                        <p>Apart from computer architecture, microarchitecture, compilers, etc., I would like to get more
+                            involved in theoretical computer science. I am interested in learning more about formal methods,
+                            computability, and logic. Lately, I've also been drawn to security and cryptography, and I'd
+                            like to explore those further. I am actively seeking research/learning opportunities to both
+                            deepen my understanding of these areas and elevate my surface-level intrigue to be something
+                            more involved.</p>
+                    </div>
+                </section>
             </div>
 
             <!-- ~/activity (recent commits, filled in by js/activity.js) — hidden for now
@@ -162,99 +140,77 @@
 
         <!-- ===================== 2:projects ===================== -->
         <main class="workspace" id="ws-projects" tabindex="-1" aria-label="Projects" hidden>
-            <h1 class="visually-hidden">Projects</h1>
-            <section class="win" aria-labelledby="gamedev-title">
-                <div class="title" aria-hidden="true"><span>~/projects/game-dev</span><span>ls -l</span></div>
-                <div class="body" tabindex="0" aria-label="Game development projects">
-                    <h2 id="gamedev-title" class="visually-hidden">Game development</h2>
-                    <div class="prompt" aria-hidden="true"><b>tristan@debian</b>:~$ ls -l ~/projects/game-dev</div>
-
-                    <article class="entry">
-                        <img src="images/thumbnails/mystic-garden-key-art.jpg" alt="Mystic Garden key art" loading="lazy">
-                        <div>
-                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> mystic-garden/ <span class="when">Aug 2025 – Aug 2026</span></h3>
-                            <p class="sub">Mystic Garden: Factorio meets Stardew Valley</p>
-                            <p>A WolverineSoft Unity game about growing magical plants through changing seasons.
-                                Built the Flowvine item network, season system, hydration and harvest chance, plant
-                                spells, quest saving, and the Raphael Lotus and Frostberry plants.</p>
-                            <div class="links">
-                                <a href="https://store.steampowered.com/app/4316230/Mystic_Garden/" target="_blank" rel="noopener noreferrer">steam</a>
-                                <a href="devlog/dijkstra-plant-networks.html">read the devlog</a>
-                                <span class="tag">unity</span><span class="tag">c#</span>
+            <section class="win" aria-labelledby="projects-title">
+                <div class="title" aria-hidden="true"><span>~/projects</span><span>ls -l</span></div>
+                <div class="body tall" tabindex="0" aria-label="Project listings">
+                    <h1 id="projects-title" class="visually-hidden">Projects</h1>
+                    <section class="project-group" aria-labelledby="gamedev-title">
+                        <h2 id="gamedev-title" class="visually-hidden">Game development</h2>
+                        <div class="prompt" aria-hidden="true"><b>tristan@debian</b>:~$ ls -l ~/projects/game-dev</div>
+                        <article class="entry">
+                            <img src="images/thumbnails/mystic-garden-key-art.jpg" alt="Mystic Garden key art" loading="lazy">
+                            <div>
+                                <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> Mystic Garden <span class="when">Aug 2025 – Aug 2026</span></h3>
+                                <p>A WolverineSoft Unity game about growing magical plants through changing seasons.
+                                    Built the Flowvine item network, season system, hydration and harvest chance, plant
+                                    spells, quest saving, and the Raphael Lotus and Frostberry plants.</p>
+                                <div class="links">
+                                    <a href="https://store.steampowered.com/app/4316230/Mystic_Garden/" target="_blank" rel="noopener noreferrer">steam</a>
+                                    <a href="devlog/dijkstra-plant-networks.html">devlog</a>
+                                    <span class="tag">unity</span><span class="tag">c#</span>
+                                </div>
                             </div>
-                        </div>
-                    </article>
+                        </article>
 
-                    <article class="entry">
-                        <img src="images/thumbnails/file-not-found-key-art.png" alt="File Not Found key art: an astronaut drifting through purple pixel space beside the game title" loading="lazy">
-                        <div>
-                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> file-not-found/ <span class="when">Winter 2026 – present</span></h3>
-                            <p class="sub">File Not Found: an Isometric 2D Roguelike</p>
-                            <p>A WolverineSoft Unity roguelike with generated floors built from authored chunks,
-                                data-driven upgrades, and boss encounters. Lead programmer on the Winter 2026 prototype and
-                                programming director for Fall 2026.</p>
-                            <div class="links">
-                                <a href="https://github.com/teemcck/StudioW26RnD" target="_blank" rel="noopener noreferrer">github</a>
-                                <a href="devlog/animating-the-void.html">read the devlog</a>
-                                <span class="tag">unity</span><span class="tag">c#</span>
+                        <article class="entry">
+                            <img src="images/thumbnails/file-not-found-key-art.png" alt="File Not Found key art: an astronaut drifting through purple pixel space beside the game title" loading="lazy">
+                            <div>
+                                <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> File Not Found <span class="when">Winter 2026 – present</span></h3>
+                                <p>A WolverineSoft isometric 2D roguelike in Unity, with floors generated from authored chunks,
+                                    data-driven upgrades, and boss encounters. Lead programmer on the Winter 2026 prototype and
+                                    programming director for Fall 2026.</p>
+                                <div class="links">
+                                    <a href="https://github.com/teemcck/StudioW26RnD" target="_blank" rel="noopener noreferrer">github</a>
+                                    <a href="devlog/animating-the-void.html">devlog</a>
+                                    <span class="tag">unity</span><span class="tag">c#</span>
+                                </div>
                             </div>
-                        </div>
-                    </article>
-                </div>
-            </section>
+                        </article>
+                    </section>
 
-            <section class="win" aria-labelledby="systems-title">
-                <div class="title" aria-hidden="true"><span>~/projects/systems</span><span>ls -l</span></div>
-                <div class="body" tabindex="0" aria-label="Systems programming projects">
-                    <h2 id="systems-title" class="visually-hidden">Systems programming</h2>
-                    <div class="prompt" aria-hidden="true"><b>tristan@debian</b>:~$ ls -l ~/projects/systems</div>
+                    <section class="project-group" aria-labelledby="systems-title">
+                        <h2 id="systems-title" class="visually-hidden">Systems programming</h2>
+                        <div class="prompt" aria-hidden="true"><b>tristan@debian</b>:~$ ls -l ~/projects/systems</div>
 
-                    <article class="entry">
-                        <img src="images/thumbnails/huffman-tree.png" alt="Huffman tree showing the codes for ABRACADABRA" loading="lazy">
-                        <div>
-                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> huffman/ <span class="when">Sep – Oct 2026</span></h3>
-                            <p class="sub">Canonical Huffman File Compressor</p>
-                            <p>A command-line program for compressing and decompressing files using canonical, length-limited
-                                Huffman coding, with a length-limiting heuristic based on miniz.</p>
-                            <div class="links">
-                                <a href="https://github.com/teemcck/Canonical-Huffman-Coding" target="_blank" rel="noopener noreferrer">github</a>
-                                <a href="devlog/huffman-length-limiting.html">read the devlog</a>
-                                <span class="tag">c</span>
+                        <article class="entry">
+                            <img src="images/thumbnails/huffman-tree.png" alt="Huffman tree showing the codes for ABRACADABRA" loading="lazy">
+                            <div>
+                                <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> Canonical Huffman File Compressor <span class="when">Sep – Oct 2026</span></h3>
+                                <p>A command-line program for compressing and decompressing files using canonical, length-limited
+                                    Huffman coding, with a length-limiting heuristic based on miniz.</p>
+                                <div class="links">
+                                    <a href="https://github.com/teemcck/Canonical-Huffman-Coding" target="_blank" rel="noopener noreferrer">github</a>
+                                    <a href="devlog/huffman-length-limiting.html">devlog</a>
+                                    <span class="tag">c</span>
+                                </div>
                             </div>
-                        </div>
-                    </article>
+                        </article>
 
-                    <article class="entry">
-                        <img src="images/thumbnails/cachi-thumbnail.png" alt="Diagram of a 4-way set-associative cache (Ferry24.Milan, CC BY-SA 3.0, via Wikimedia Commons)" loading="lazy">
-                        <div>
-                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> cachi/ <span class="when">Oct – Nov 2026</span></h3>
-                            <p class="sub">Cachi: Multi-level Processor Cache Simulator</p>
-                            <p>A C simulator that models configurable L1 and L2 cache hierarchies from memory-access
-                                traces. Supports per-level capacity, block size, associativity, and LRU, FIFO, MRU, or
-                                random replacement policies, with hit, miss, eviction, and writeback statistics.</p>
-                            <div class="links">
-                                <a href="https://github.com/teemcck/Cachi-Simulator" target="_blank" rel="noopener noreferrer">github</a>
-                                <a href="devlog/mru-eviction.html">read the devlog</a>
-                                <span class="tag">c</span>
+                        <article class="entry">
+                            <img src="images/thumbnails/cachi-thumbnail.png" alt="Diagram of a 4-way set-associative cache (Ferry24.Milan, CC BY-SA 3.0, via Wikimedia Commons)" loading="lazy">
+                            <div>
+                                <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> Cachi <span class="when">Oct – Nov 2026</span></h3>
+                                <p>A C simulator that models configurable L1 and L2 cache hierarchies from memory-access
+                                    traces. Supports per-level capacity, block size, associativity, and LRU, FIFO, MRU, or
+                                    random replacement policies, with hit, miss, eviction, and writeback statistics.</p>
+                                <div class="links">
+                                    <a href="https://github.com/teemcck/Cachi-Simulator" target="_blank" rel="noopener noreferrer">github</a>
+                                    <a href="devlog/mru-eviction.html">devlog</a>
+                                    <span class="tag">c</span>
+                                </div>
                             </div>
-                        </div>
-                    </article>
-                </div>
-            </section>
-                    <section class="win" aria-labelledby="wip-title">
-                <div class="title" aria-hidden="true"><span>~/projects/in-progress</span><span>ls -l</span></div>
-                <div class="body" tabindex="0" aria-label="Projects in progress">
-                    <h2 id="wip-title" class="visually-hidden">In progress</h2>
-                    <div class="prompt" aria-hidden="true"><b>tristan@debian</b>:~$ ls -l ~/projects/in-progress</div>
-                    <article class="entry" id="gameboy-emulator">
-                        <img src="images/thumbnails/default-thumbnail.png" alt="Placeholder thumbnail" loading="lazy">
-                        <div>
-                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> gameboy-emulator/ <span class="when">Nov 2026 – present</span></h3>
-                            <p class="sub">Game Boy Emulator <span class="soon">[coming soon]</span></p>
-                            <p>A Game Boy emulator written in Rust, and my current personal project. A devlog is on the way.</p>
-                            <div class="links"><span class="tag">rust</span></div>
-                        </div>
-                    </article>
+                        </article>
+                    </section>
                 </div>
             </section>
         </main>
@@ -274,14 +230,13 @@
 
             <section class="win" aria-labelledby="jamlist-title">
                 <div class="title" aria-hidden="true"><span>~/jams</span><span>ls -l</span></div>
-                <div class="body" tabindex="0" aria-label="Game jam submissions">
+                <div class="body jam-list" tabindex="0" aria-label="Game jam submissions">
                     <h2 id="jamlist-title" class="visually-hidden">Game jam submissions</h2>
                     <div class="prompt" aria-hidden="true"><b>tristan@debian</b>:~$ ls -l ~/jams</div>
                     <article class="entry jam">
                         <img src="images/thumbnails/protect-your-data.png" alt="Protect Your Data: a glowing circuit emblem above a dialogue box reading &quot;What just happened??&quot;" loading="lazy">
                         <div>
-                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> protect-your-data/</h3>
-                            <p class="sub">Protect Your Data</p>
+                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> Protect Your Data</h3>
                             <p>A top-down, wave-based roguelike shooter featuring three bosses, made for the Michigan Game
                                 Developers Conference Game Jam. It won <span class="placement">first place</span> and a $750
                                 prize sponsored by <a href="https://bluebirdstudios.org/home" target="_blank" rel="noopener noreferrer">Bluebird Studios</a>.</p>
@@ -292,8 +247,7 @@
                     <article class="entry jam">
                         <img src="images/thumbnails/bubble-casino.png" alt="Bubble Casino: a blackjack hand with Hit and Stand buttons and the day's cash goal" loading="lazy">
                         <div>
-                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> bubble-casino/</h3>
-                            <p class="sub">The Bubble Casino</p>
+                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> The Bubble Casino</h3>
                             <p>A blackjack simulator with the goal of winning enough money to afford your wedding. This parody
                                 game was made for the 2025 Global Game Jam, themed “Bubble,” and took
                                 <span class="placement">first place at the local site</span>.</p>
@@ -304,8 +258,7 @@
                     <article class="entry jam">
                         <img src="images/thumbnails/block-party.png" alt="Block Party: a pumpkin-headed dancer and a rival in a purple suit facing off on stage in front of a crowd" loading="lazy">
                         <div>
-                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> block-party/</h3>
-                            <p class="sub">Block Party</p>
+                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> Block Party</h3>
                             <p>A rhythm game inspired by Friday Night Funkin', which placed <span class="placement">3rd</span>
                                 in the 2024 WolverineSoft Pumpkin Jam. Polishing for this game continued intermittently after
                                 the jam concluded.</p>
@@ -316,8 +269,7 @@
                     <article class="entry jam">
                         <img src="images/thumbnails/dont-flock-up.png" alt="Don't Flock Up cover art: a wide-eyed turkey wearing a top hat" loading="lazy">
                         <div>
-                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> dont-flock-up/</h3>
-                            <p class="sub">Don't Flock Up</p>
+                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> Don't Flock Up</h3>
                             <p>An asymmetric two-player runner: one player keeps a turkey alive by entering key sequences to
                                 dodge obstacles, while the other drags those obstacles onto the track. It placed
                                 <span class="placement">3rd</span> in the 2024 WolverineSoft Turkey Jam. I helped program it
@@ -329,8 +281,7 @@
                     <article class="entry jam">
                         <img src="images/thumbnails/great-meme-rush.png" alt="The Great Meme Rush title screen with hand-drawn meme characters" loading="lazy">
                         <div>
-                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> the-great-meme-rush/</h3>
-                            <p class="sub">The Great Meme Rush</p>
+                            <h3><span class="perm" aria-hidden="true">drwxr-xr-x</span> The Great Meme Rush</h3>
                             <p>A doomscrolling simulator where you scroll through memes to earn crypto, then spend it on meme
                                 characters that boost your earnings. Made for the 2025 WolverineSoft Turkey Jam.</p>
                             <div class="links"><a href="https://iyahav.itch.io/the-great-meme-rush" target="_blank" rel="noopener noreferrer">itch.io</a><span class="tag">unity</span><span class="tag">c#</span></div>
@@ -353,7 +304,7 @@
                     <h2 class="prompt"><b>tristan@debian</b>:~$ ls ~/tools</h2>
                     <p class="ls-out"><span>git</span><span>gitlab</span><span>linux</span><span>make</span><span>valgrind</span></p>
                     <h2 class="prompt"><b>tristan@debian</b>:~$ ls ~/coursework</h2>
-                    <p class="ls-out"><span>data structures &amp; algorithms</span><span>computer organization</span><span>foundations of cs <i class="wip">(in progress)</i></span><span>cryptography <i class="wip">(in progress)</i></span><span>discrete math</span><span>linear algebra</span></p>
+                    <p class="ls-out"><span>data structures &amp; algorithms</span><span>computer organization</span><span>foundations of cs</span><span>cryptography</span><span>discrete math</span><span>linear algebra</span><span>game engine architecture</span><span>topics in graph algorithms</span></p>
                 </div>
             </section>
 
@@ -373,6 +324,28 @@
                 </div>
             </section>
             -->
+        </main>
+
+        <!-- ===================== 5:devlog ===================== -->
+        <main class="workspace" id="ws-devlog" tabindex="-1" aria-label="Devlog" hidden>
+            <section class="win" aria-labelledby="devlog-title">
+                <div class="title" aria-hidden="true"><span>~/devlog</span><span>ls -t</span></div>
+                <div class="body" tabindex="0" aria-label="Devlog posts">
+                    <h1 id="devlog-title" class="visually-hidden">Devlog</h1>
+                    <div class="prompt" aria-hidden="true"><b>tristan@debian</b>:~$ ls -t ~/devlog</div>
+                    <ul class="log">
+                        <li><time datetime="2026-12-29">2026-12-29</time><a href="devlog/animating-the-void.html" aria-label="Polishing my Void Shader Effect">void-shader.md</a><span>Polishing my Void Shader Effect</span></li>
+                        <li><time datetime="2026-10-27">2026-10-27</time><a href="devlog/mru-eviction.html" aria-label="Testing MRU on a cyclic cache workload">mru-eviction.md</a><span>Testing MRU on a cyclic cache workload</span></li>
+                        <li><time datetime="2026-10-21">2026-10-21</time><a href="devlog/valgrind-traces.html" aria-label="Replaying Valgrind memory traces in Cachi">valgrind-traces.md</a><span>Replaying Valgrind memory traces in Cachi</span></li>
+                        <li><time datetime="2026-08-26">2026-08-26</time><a href="devlog/upgrades-as-data.html" aria-label="Scaling File Not Found’s upgrade system">upgrade-system.md</a><span>Scaling File Not Found’s upgrade system</span></li>
+                        <li><time datetime="2026-08-14">2026-08-14</time><a href="devlog/walking-on-water.html" aria-label="Building Frostberry’s water-crossing effects">frostberry.md</a><span>Building Frostberry’s water-crossing effects</span></li>
+                        <li><time datetime="2026-07-28">2026-07-28</time><a href="devlog/end-of-game-sequence.html" aria-label="Implementing the Raphael Lotus ending">raphael-lotus.md</a><span>Implementing the Raphael Lotus ending</span></li>
+                        <li><time datetime="2026-06-25">2026-06-25</time><a href="devlog/huffman-vs-gzip.html" aria-label="Benchmarking bytewise Huffman coding against gzip">huffman-vs-gzip.md</a><span>Benchmarking bytewise Huffman coding against gzip</span></li>
+                        <li><time datetime="2026-06-04">2026-06-04</time><a href="devlog/huffman-length-limiting.html" aria-label="Limiting canonical Huffman codes to 15 bits">huffman-lengths.md</a><span>Limiting canonical Huffman codes to 15 bits</span></li>
+                        <li><time datetime="2025-12-22">2025-12-22</time><a href="devlog/dijkstra-plant-networks.html" aria-label="Routing items through Flowvine networks">flowvine-networks.md</a><span>Routing items through Flowvine networks</span></li>
+                    </ul>
+                </div>
+            </section>
         </main>
 
         </div>

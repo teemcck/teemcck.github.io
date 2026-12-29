@@ -21,7 +21,7 @@
         (function () {
             var p = {}; try { p = JSON.parse(localStorage.getItem("crt-fx") || "{}"); } catch (e) {}
             var d = document.documentElement.dataset;
-            var t = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
+            var t = ["kanagawa", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
             d.theme = t;
             d.scanlines = p.scanlines === false ? "off" : "on";
             d.glow = p.glow ? "on" : "off";
@@ -50,6 +50,7 @@
                     <li><a href="../index.html#projects">2:projects</a></li>
                     <li><a href="../index.html#jams">3:jams</a></li>
                     <li><a href="../index.html#skills">4:skills</a></li>
+                    <li><a href="../index.html#devlog" aria-current="location">5:devlog</a></li>
                 </ul>
             </nav>
             <span class="now">~/devlog/raphael-lotus.md</span>
@@ -58,8 +59,6 @@
                 <fieldset>
                     <legend>theme</legend>
                     <label><input type="radio" name="fx-theme" value="kanagawa"> kanagawa dragon</label>
-                    <label><input type="radio" name="fx-theme" value="catppuccin"> catppuccin mocha</label>
-                    <label><input type="radio" name="fx-theme" value="nord"> nord</label>
                     <label><input type="radio" name="fx-theme" value="rosepine"> rosé pine</label>
                     <label><input type="radio" name="fx-theme" value="oxblood"> oxblood</label>
                     <label><input type="radio" name="fx-theme" value="solarized"> solarized light</label>
@@ -77,8 +76,8 @@
                 <div class="title" aria-hidden="true"><span>~/devlog/raphael-lotus.md</span><span>less</span></div>
                 <div class="body tall">
                     <h1 class="post-title">Implementing the Raphael Lotus ending</h1>
-                    <p class="post-meta">by Tristan McCaskill · posted <time datetime="2026-07-28">Jul 28, 2026</time> · <a href="../index.html#home">all devlogs</a></p>
-                    <p class="post-meta"><span><strong>Project</strong> · <a href="../index.html#projects">Mystic Garden</a>, a farming and automation game by <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a></span> · <span><strong>Role</strong> · Studio programmer, Fall 2025–Summer 2026</span></p>
+                    <p class="post-meta"><span>By Tristan McCaskill on <time datetime="2026-07-28">Jul 28, 2026</time></span><a href="../index.html#devlog">All devlogs</a></p>
+                    <p class="post-meta"><span><strong>Project</strong> <a href="../index.html#projects">Mystic Garden</a>, a farming and automation game by <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a></span><span><strong>Role</strong> Studio programmer, Fall 2025–Summer 2026</span></p>
                     <div class="links"><span class="tag">unity</span><span class="tag">c#</span></div>
                     <figure>
             <img src="../images/mystic-garden/raphael-lotus.jpg" alt="A matured Raphael Lotus growing next to a Caxius" width="1920" height="1080">
@@ -87,7 +86,7 @@
                     <section aria-labelledby="the-puzzle">
             <h3 id="the-puzzle">Raphael Lotus growth requirements</h3>
             <p>The Raphael Lotus is the late-game plant that unlocks Mystic Garden’s ending.</p>
-            <ul>
+            <ul role="list">
               <li>At least 95% water at each growth checkpoint.</li>
               <li>The effect of a nearby Caxius at each growth checkpoint.</li>
               <li>A new rain event forecast to start within 24 in-game hours of planting.</li>
@@ -98,14 +97,14 @@
             <p>I split the work between two main components. <code>RaphaelInvalidator</code> checks the rain forecast at planting and holds the result until the first growth checkpoint. At each checkpoint it also checks the lotus’s water level and whether it has the Caxius effect. Checking at a phase change gives the player time to correct a drop in water before the next check.</p>
             <p><code>RaphaelLotus</code> handles what happens to the plant. If the invalidator reports a failed condition, the lotus decays when it would otherwise advance to its next growth stage. If the plant reaches maturity, the same component handles its expanded footprint and enables the final interaction.</p>
             <ol aria-label="Raphael Lotus growth checks and outcomes">
-                <li><strong>At planting</strong> · <code>RaphaelInvalidator</code> — Read the rain forecast. Save the result for the first growth checkpoint.<div class="links">
+                <li><strong>At planting</strong> <code>RaphaelInvalidator</code> — Read the rain forecast. Save the result for the first growth checkpoint.<div class="links">
                     <img src="../images/mystic-garden/raphael-lotus-planted.png" alt="Newly planted Raphael Lotus" width="40" height="42" loading="lazy">
                   </div></li>
-                <li><strong>At growth checkpoints</strong> · <code>RaphaelInvalidator</code> — Use the forecast result at the first checkpoint. Check water and the Caxius effect as the lotus advances.<div class="links">
+                <li><strong>At growth checkpoints</strong> <code>RaphaelInvalidator</code> — Use the forecast result at the first checkpoint. Check water and the Caxius effect as the lotus advances.<div class="links">
                     <img src="../images/mystic-garden/raphael-lotus-growing.png" alt="Growing Raphael Lotus" width="54" height="52" loading="lazy">
                     <img src="../images/mystic-garden/caxius-mature.png" alt="Mature Caxius" width="32" height="32" loading="lazy">
                   </div></li>
-                <li><strong>Decay or maturity</strong> · <code>RaphaelLotus</code> — After a failed check, the lotus enters decay when its next growth stage is due. Clicking a mature lotus starts the ending.<div class="links">
+                <li><strong>Decay or maturity</strong> <code>RaphaelLotus</code> — After a failed check, the lotus enters decay when its next growth stage is due. Clicking a mature lotus starts the ending.<div class="links">
                     <img src="../images/mystic-garden/raphael-lotus-mature.png" alt="Mature Raphael Lotus" width="72" height="72" loading="lazy">
                   </div></li>
               </ol>
@@ -126,10 +125,10 @@
             </figure>
             <p>Loading a mature lotus restores its footprint, collider, and mature sprite without replaying the growth transition. Separating maturity, restoration, and player interaction kept loading a save from behaving like a new ending. Each entry point could restore or change exactly the state it was responsible for.</p>
           </section>
-                    <nav class="links" aria-label="More from Mystic Garden">
-            <a rel="prev" href="walking-on-water.html">← Previous · Building Frostberry’s water-crossing effects</a>
+                    <nav class="post-nav" aria-label="More from Mystic Garden">
+            <a rel="prev" href="walking-on-water.html"><span class="post-nav__label">Previous</span>Building Frostberry’s water-crossing effects</a>
           </nav>
-                    <p class="dim">(END) · <a href="../index.html#home">cd ~</a></p>
+                    <p class="dim">(END) <a href="../index.html#home">cd ~</a></p>
                 </div>
             </main>
 

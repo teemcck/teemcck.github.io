@@ -21,7 +21,7 @@
         (function () {
             var p = {}; try { p = JSON.parse(localStorage.getItem("crt-fx") || "{}"); } catch (e) {}
             var d = document.documentElement.dataset;
-            var t = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
+            var t = ["kanagawa", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
             d.theme = t;
             d.scanlines = p.scanlines === false ? "off" : "on";
             d.glow = p.glow ? "on" : "off";
@@ -50,6 +50,7 @@
                     <li><a href="../index.html#projects">2:projects</a></li>
                     <li><a href="../index.html#jams">3:jams</a></li>
                     <li><a href="../index.html#skills">4:skills</a></li>
+                    <li><a href="../index.html#devlog" aria-current="location">5:devlog</a></li>
                 </ul>
             </nav>
             <span class="now">~/devlog/huffman-lengths.md</span>
@@ -58,8 +59,6 @@
                 <fieldset>
                     <legend>theme</legend>
                     <label><input type="radio" name="fx-theme" value="kanagawa"> kanagawa dragon</label>
-                    <label><input type="radio" name="fx-theme" value="catppuccin"> catppuccin mocha</label>
-                    <label><input type="radio" name="fx-theme" value="nord"> nord</label>
                     <label><input type="radio" name="fx-theme" value="rosepine"> rosé pine</label>
                     <label><input type="radio" name="fx-theme" value="oxblood"> oxblood</label>
                     <label><input type="radio" name="fx-theme" value="solarized"> solarized light</label>
@@ -77,8 +76,8 @@
                 <div class="title" aria-hidden="true"><span>~/devlog/huffman-lengths.md</span><span>less</span></div>
                 <div class="body tall">
                     <h1 class="post-title">Limiting canonical Huffman codes to 15 bits</h1>
-                    <p class="post-meta">by Tristan McCaskill · posted <time datetime="2026-06-04">Jun 4, 2026</time> · <a href="../index.html#home">all devlogs</a></p>
-                    <p class="post-meta"><span><strong>Project</strong> · <a href="../index.html#projects">Canonical Huffman Compressor</a>, a command-line tool for lossless file compression</span></p>
+                    <p class="post-meta"><span>By Tristan McCaskill on <time datetime="2026-06-04">Jun 4, 2026</time></span><a href="../index.html#devlog">All devlogs</a></p>
+                    <p class="post-meta"><span><strong>Project</strong> <a href="../index.html#projects">Canonical Huffman Compressor</a>, a command-line tool for lossless file compression</span></p>
                     <div class="links"><span class="tag">c</span><span class="tag">compression</span></div>
                     <figure><img src="../images/huffman/abracadabra-tree.svg" alt="Huffman tree for the word ABRACADABRA"></figure>
                     <aside class="summary" aria-label="Summary"><p class="tldr"><b>Summary</b> I added a length-limiting pass between building the Huffman tree and assigning the canonical codes.</p></aside>
@@ -100,10 +99,10 @@
       <p>Package-merge can optimize code lengths subject to a maximum. The histogram heuristic gives up that guarantee for a smaller implementation. For this format the properties I needed to verify were that all observed bytes kept a code, the lengths fit, and the rebuilt codebook still round-tripped the input. Compression ratio is a separate measurement.</p>
     </section>
                     <p><a href="https://github.com/teemcck/Canonical-Huffman-Coding">Project source on GitHub</a></p>
-                    <nav class="links" aria-label="More from Canonical Huffman Compressor">
-      <a rel="next" href="huffman-vs-gzip.html">Next · Benchmarking bytewise Huffman coding against gzip →</a>
+                    <nav class="post-nav" aria-label="More from Canonical Huffman Compressor">
+      <a rel="next" href="huffman-vs-gzip.html"><span class="post-nav__label">Next</span>Benchmarking bytewise Huffman coding against gzip</a>
     </nav>
-                    <p class="dim">(END) · <a href="../index.html#home">cd ~</a></p>
+                    <p class="dim">(END) <a href="../index.html#home">cd ~</a></p>
                 </div>
             </main>
 

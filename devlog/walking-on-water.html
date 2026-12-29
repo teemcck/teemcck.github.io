@@ -21,7 +21,7 @@
         (function () {
             var p = {}; try { p = JSON.parse(localStorage.getItem("crt-fx") || "{}"); } catch (e) {}
             var d = document.documentElement.dataset;
-            var t = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
+            var t = ["kanagawa", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
             d.theme = t;
             d.scanlines = p.scanlines === false ? "off" : "on";
             d.glow = p.glow ? "on" : "off";
@@ -50,6 +50,7 @@
                     <li><a href="../index.html#projects">2:projects</a></li>
                     <li><a href="../index.html#jams">3:jams</a></li>
                     <li><a href="../index.html#skills">4:skills</a></li>
+                    <li><a href="../index.html#devlog" aria-current="location">5:devlog</a></li>
                 </ul>
             </nav>
             <span class="now">~/devlog/frostberry.md</span>
@@ -58,8 +59,6 @@
                 <fieldset>
                     <legend>theme</legend>
                     <label><input type="radio" name="fx-theme" value="kanagawa"> kanagawa dragon</label>
-                    <label><input type="radio" name="fx-theme" value="catppuccin"> catppuccin mocha</label>
-                    <label><input type="radio" name="fx-theme" value="nord"> nord</label>
                     <label><input type="radio" name="fx-theme" value="rosepine"> rosé pine</label>
                     <label><input type="radio" name="fx-theme" value="oxblood"> oxblood</label>
                     <label><input type="radio" name="fx-theme" value="solarized"> solarized light</label>
@@ -77,8 +76,8 @@
                 <div class="title" aria-hidden="true"><span>~/devlog/frostberry.md</span><span>less</span></div>
                 <div class="body tall">
                     <h1 class="post-title">Building Frostberry’s water-crossing effects</h1>
-                    <p class="post-meta">by Tristan McCaskill · posted <time datetime="2026-08-14">Aug 14, 2026</time> · <a href="../index.html#home">all devlogs</a></p>
-                    <p class="post-meta"><span><strong>Project</strong> · <a href="../index.html#projects">Mystic Garden</a>, a farming and automation game by <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a></span> · <span><strong>Role</strong> · Studio programmer, Fall 2025–Summer 2026</span></p>
+                    <p class="post-meta"><span>By Tristan McCaskill on <time datetime="2026-08-14">Aug 14, 2026</time></span><a href="../index.html#devlog">All devlogs</a></p>
+                    <p class="post-meta"><span><strong>Project</strong> <a href="../index.html#projects">Mystic Garden</a>, a farming and automation game by <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a></span><span><strong>Role</strong> Studio programmer, Fall 2025–Summer 2026</span></p>
                     <div class="links"><span class="tag">unity</span><span class="tag">c#</span></div>
                     <figure><img src="../images/mystic-garden/frostberry.jpg" alt="Walking across a pond after eating a Frostberry" width="1920" height="1080"></figure>
                     <p>I was assigned to build the Frostberry, a plant with two ways to cross water. Eating its berry would let the player walk on water temporarily. Growing the plant near a shore would freeze nearby water into walkable ice.</p>
@@ -106,11 +105,11 @@
       </figure>
       <p>Both effects can overlap on the same tile. The world saves the original collider when the first effect opens a tile, then restores it after the last effect releases it. That lets the player walk out of range without restoring the collider on a tile that is still frozen.</p>
     </section>
-                    <nav class="links" aria-label="More from Mystic Garden">
-      <a rel="prev" href="dijkstra-plant-networks.html">← Previous · Routing items through Flowvine networks</a>
-      <a rel="next" href="end-of-game-sequence.html">Next · Implementing the Raphael Lotus ending →</a>
+                    <nav class="post-nav" aria-label="More from Mystic Garden">
+      <a rel="prev" href="dijkstra-plant-networks.html"><span class="post-nav__label">Previous</span>Routing items through Flowvine networks</a>
+      <a rel="next" href="end-of-game-sequence.html"><span class="post-nav__label">Next</span>Implementing the Raphael Lotus ending</a>
     </nav>
-                    <p class="dim">(END) · <a href="../index.html#home">cd ~</a></p>
+                    <p class="dim">(END) <a href="../index.html#home">cd ~</a></p>
                 </div>
             </main>
 

@@ -21,7 +21,7 @@
         (function () {
             var p = {}; try { p = JSON.parse(localStorage.getItem("crt-fx") || "{}"); } catch (e) {}
             var d = document.documentElement.dataset;
-            var t = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
+            var t = ["kanagawa", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
             d.theme = t;
             d.scanlines = p.scanlines === false ? "off" : "on";
             d.glow = p.glow ? "on" : "off";
@@ -50,6 +50,7 @@
                     <li><a href="../index.html#projects">2:projects</a></li>
                     <li><a href="../index.html#jams">3:jams</a></li>
                     <li><a href="../index.html#skills">4:skills</a></li>
+                    <li><a href="../index.html#devlog" aria-current="location">5:devlog</a></li>
                 </ul>
             </nav>
             <span class="now">~/devlog/void-shader.md</span>
@@ -58,8 +59,6 @@
                 <fieldset>
                     <legend>theme</legend>
                     <label><input type="radio" name="fx-theme" value="kanagawa"> kanagawa dragon</label>
-                    <label><input type="radio" name="fx-theme" value="catppuccin"> catppuccin mocha</label>
-                    <label><input type="radio" name="fx-theme" value="nord"> nord</label>
                     <label><input type="radio" name="fx-theme" value="rosepine"> rosé pine</label>
                     <label><input type="radio" name="fx-theme" value="oxblood"> oxblood</label>
                     <label><input type="radio" name="fx-theme" value="solarized"> solarized light</label>
@@ -77,8 +76,8 @@
                 <div class="title" aria-hidden="true"><span>~/devlog/void-shader.md</span><span>less</span></div>
                 <div class="body tall">
                     <h1 class="post-title">Polishing my Void Shader Effect</h1>
-                    <p class="post-meta">by Tristan McCaskill · posted <time datetime="2026-12-29">Dec 29, 2026</time> · <a href="../index.html#home">all devlogs</a></p>
-                    <p class="post-meta"><span><strong>Project</strong> · <a href="../index.html#projects">File Not Found</a>, a roguelike by <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a></span> · <span><strong>Role</strong> · Programming director, Fall 2026</span></p>
+                    <p class="post-meta"><span>By Tristan McCaskill on <time datetime="2026-12-29">Dec 29, 2026</time></span><a href="../index.html#devlog">All devlogs</a></p>
+                    <p class="post-meta"><span><strong>Project</strong> <a href="../index.html#projects">File Not Found</a>, a roguelike by <a href="https://www.wolverinesoft.org/about-wolverinesoft-studio">WolverineSoft Studio</a></span><span><strong>Role</strong> Programming director, Fall 2026</span></p>
                     <div class="links"><span class="tag">unity</span><span class="tag">shaders</span></div>
                     <figure>
       <img src="../images/file-not-found/void-comparison.jpg" alt="Before and after views side by side. On the left, the platform stands above a dark purple backdrop. On the right, the same platform is partly submerged in a pale blue void." width="1500" height="422">
@@ -109,10 +108,10 @@
       </figure>
       <p>The backdrop and waterline now share one palette wherever the surface is used. I can tune how a world looks through its configuration and reuse the same rendering across its floors and boss arenas.</p>
     </section>
-                    <nav class="links" aria-label="More from File Not Found">
-      <a rel="next" href="upgrades-as-data.html">Next · Scaling File Not Found’s upgrade system →</a>
+                    <nav class="post-nav" aria-label="More from File Not Found">
+      <a rel="next" href="upgrades-as-data.html"><span class="post-nav__label">Next</span>Scaling File Not Found’s upgrade system</a>
     </nav>
-                    <p class="dim">(END) · <a href="../index.html#home">cd ~</a></p>
+                    <p class="dim">(END) <a href="../index.html#home">cd ~</a></p>
                 </div>
             </main>
 

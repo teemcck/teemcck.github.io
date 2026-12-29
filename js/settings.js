@@ -4,7 +4,7 @@
 
 (() => {
     const KEY = "crt-fx";
-    const THEMES = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"];
+    const THEMES = ["kanagawa", "rosepine", "oxblood", "solarized"];
     const root = document.documentElement;
 
     // scanlines and pixel font start on, glow starts off; visitors can change them in the [fx] menu.

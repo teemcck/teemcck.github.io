@@ -21,7 +21,7 @@
         (function () {
             var p = {}; try { p = JSON.parse(localStorage.getItem("crt-fx") || "{}"); } catch (e) {}
             var d = document.documentElement.dataset;
-            var t = ["kanagawa", "catppuccin", "nord", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
+            var t = ["kanagawa", "rosepine", "oxblood", "solarized"].indexOf(p.theme) >= 0 ? p.theme : "kanagawa";
             d.theme = t;
             d.scanlines = p.scanlines === false ? "off" : "on";
             d.glow = p.glow ? "on" : "off";
@@ -50,6 +50,7 @@
                     <li><a href="../index.html#projects">2:projects</a></li>
                     <li><a href="../index.html#jams">3:jams</a></li>
                     <li><a href="../index.html#skills">4:skills</a></li>
+                    <li><a href="../index.html#devlog" aria-current="location">5:devlog</a></li>
                 </ul>
             </nav>
             <span class="now">~/devlog/mru-eviction.md</span>
@@ -58,8 +59,6 @@
                 <fieldset>
                     <legend>theme</legend>
                     <label><input type="radio" name="fx-theme" value="kanagawa"> kanagawa dragon</label>
-                    <label><input type="radio" name="fx-theme" value="catppuccin"> catppuccin mocha</label>
-                    <label><input type="radio" name="fx-theme" value="nord"> nord</label>
                     <label><input type="radio" name="fx-theme" value="rosepine"> rosé pine</label>
                     <label><input type="radio" name="fx-theme" value="oxblood"> oxblood</label>
                     <label><input type="radio" name="fx-theme" value="solarized"> solarized light</label>
@@ -77,8 +76,8 @@
                 <div class="title" aria-hidden="true"><span>~/devlog/mru-eviction.md</span><span>less</span></div>
                 <div class="body tall">
                     <h1 class="post-title">Testing MRU on a cyclic cache workload</h1>
-                    <p class="post-meta">by Tristan McCaskill · posted <time datetime="2026-10-27">Oct 27, 2026</time> · <a href="../index.html#home">all devlogs</a></p>
-                    <p class="post-meta"><span><strong>Project</strong> · <a href="../index.html#projects">Cachi</a>, a simulator for multi-level processor caches</span></p>
+                    <p class="post-meta"><span>By Tristan McCaskill on <time datetime="2026-10-27">Oct 27, 2026</time></span><a href="../index.html#devlog">All devlogs</a></p>
+                    <p class="post-meta"><span><strong>Project</strong> <a href="../index.html#projects">Cachi</a>, a simulator for multi-level processor caches</span></p>
                     <div class="links"><span class="tag">c</span><span class="tag">computer architecture</span></div>
                     <figure><img src="../images/cachi/mru-test-output.png" alt="Terminal output from running Cachi with each replacement policy on the looping trace. LRU and FIFO show a 0.00% hit rate, MRU shows 77.00%, and random shows 61.29%." width="1794" height="349"></figure>
                     <aside class="summary" aria-label="Summary"><p class="tldr"><b>Summary</b> I tested whether most-recently-used replacement could retain more lines than LRU or FIFO on a repeated sequential scan.</p></aside>
@@ -111,10 +110,10 @@
       <p>The trace isolates one access pattern in which the latest use is followed by a long wait. The MRU result is useful because the workload and set mapping explain it. A comparison for a different program needs its own trace, especially if recently accessed blocks are likely to be used again before the scan moves on.</p>
     </section>
                     <p><a href="https://github.com/teemcck/Cachi-Simulator">Project source on GitHub</a></p>
-                    <nav class="links" aria-label="More from Cachi">
-      <a rel="next" href="valgrind-traces.html">Next · Replaying Valgrind memory traces in Cachi →</a>
+                    <nav class="post-nav" aria-label="More from Cachi">
+      <a rel="next" href="valgrind-traces.html"><span class="post-nav__label">Next</span>Replaying Valgrind memory traces in Cachi</a>
     </nav>
-                    <p class="dim">(END) · <a href="../index.html#home">cd ~</a></p>
+                    <p class="dim">(END) <a href="../index.html#home">cd ~</a></p>
                 </div>
             </main>
 
